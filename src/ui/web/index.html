@@ -72,6 +72,14 @@
           </svg>
           <span>مدیریت و پردازش اسناد</span>
         </button>
+
+        <button class="nav-btn" id="navSummaries" onclick="switchPage('summaries', this); window.ehSummaries && ehSummaries.open()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 4h12a2 2 0 0 1 2 2v14l-3-2-3 2-3-2-3 2V6a2 2 0 0 1 2-2z" transform="translate(0 0)"/>
+            <line x1="8" y1="9" x2="14" y2="9"/><line x1="8" y1="13" x2="12" y2="13"/>
+          </svg>
+          <span>خلاصه جلسات دوره‌ها</span>
+        </button>
       </nav>
 
       <div class="sidebar-spacer"></div>
@@ -316,6 +324,73 @@
               <p>هیچ سندی هنوز ثبت نشده است.</p>
             </div>
           </div>
+        </div>
+      </section>
+
+
+      <!-- صفحه: خلاصه جلسات دوره‌ها -->
+      <section id="page-summaries" class="page">
+        <div class="page-header">
+          <div>
+            <h2>خلاصه جلسات دوره‌ها</h2>
+            <p>ثبت خلاصه هر جلسه، حضور، ارزیابی مدرس و محتوا، و تحلیل آماری برای مدیران</p>
+          </div>
+          <div class="action-group">
+            <button class="ghost-btn" id="sumBtnStats" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <span>آمار و تحلیل</span>
+            </button>
+            <button class="primary-btn" id="sumBtnNew" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>ثبت خلاصه جلسه</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="sumStatsGrid"></div>
+
+        <div class="glass-card spotlight-card sum-card" id="sumFormCard" style="display:none;">
+          <div class="card-title"><span id="sumFormTitle">ثبت خلاصه جلسه</span></div>
+          <input type="hidden" id="sumId">
+          <div class="sum-grid">
+            <div class="form-group"><label>نام دوره *</label><input id="sumCourse" class="glass-input" placeholder="مثلاً انس با الکافی ۱۴۰۵" /></div>
+            <div class="form-group"><label>انتخاب از دوره‌های قبلی</label><select id="sumCoursePick" class="glass-select"></select></div>
+            <div class="form-group"><label>کارگروه</label><select id="sumGroup" class="glass-select"></select></div>
+            <div class="form-group"><label>مدرس</label><input id="sumTeacher" class="glass-input" /></div>
+            <div class="form-group"><label>شماره جلسه</label><input id="sumNo" class="glass-input" type="number" min="1" value="1" /></div>
+            <div class="form-group"><label>تاریخ جلسه</label><input id="sumDate" class="glass-input" placeholder="۱۴۰۵/۰۸/۲۰" autocomplete="off" /></div>
+            <div class="form-group sum-wide"><label>موضوع جلسه</label><input id="sumTopic" class="glass-input" /></div>
+            <div class="form-group"><label>تعداد ثبت‌نامی</label><input id="sumReg" class="glass-input" type="number" min="0" /></div>
+            <div class="form-group"><label>تعداد حاضر</label><input id="sumPres" class="glass-input" type="number" min="0" /></div>
+            <div class="form-group"><label>امتیاز مدرس</label><select id="sumTRate" class="glass-select"></select></div>
+            <div class="form-group"><label>امتیاز محتوا</label><select id="sumCRate" class="glass-select"></select></div>
+            <div class="form-group sum-full"><label>خلاصه جلسه</label><textarea id="sumText" class="glass-input" rows="5"></textarea></div>
+            <div class="form-group sum-full"><label>نکات کلیدی (هر خط یک نکته)</label><textarea id="sumPoints" class="glass-input" rows="4"></textarea></div>
+            <div class="form-group sum-full"><label>تکلیف و منابع معرفی‌شده</label><textarea id="sumHomework" class="glass-input" rows="2"></textarea></div>
+            <div class="form-group sum-full"><label>مشکلات و یادداشت مدیریتی</label><textarea id="sumNotes" class="glass-input" rows="2"></textarea></div>
+            <div class="form-group"><label>وضعیت</label><select id="sumStatus" class="glass-select"></select></div>
+          </div>
+          <div class="action-group" style="margin-top:14px;">
+            <button class="primary-btn" id="sumSave" type="button">ذخیره</button>
+            <button class="ghost-btn" id="sumCancel" type="button">انصراف</button>
+          </div>
+        </div>
+
+        <div class="glass-card spotlight-card sum-card" id="sumStatsCard" style="display:none;">
+          <div class="card-title"><span>آمار و تحلیل جلسات</span><span class="stat-pill" id="sumStatsHint"></span></div>
+          <div id="sumStatsBody"></div>
+        </div>
+
+        <div class="glass-card spotlight-card sum-card" style="flex:1; display:flex; flex-direction:column; min-height:0;">
+          <div class="card-title"><span>فهرست خلاصه‌ها</span><span class="stat-pill" id="sumCount">۰ خلاصه</span></div>
+          <div class="sum-filters">
+            <input id="sumFQ" class="glass-input" placeholder="جستجو در موضوع، مدرس و متن…" />
+            <select id="sumFCourse" class="glass-select"></select>
+            <select id="sumFTeacher" class="glass-select"></select>
+            <select id="sumFGroup" class="glass-select"></select>
+            <select id="sumFStatus" class="glass-select"></select>
+          </div>
+          <div id="sumList"></div>
         </div>
       </section>
 
@@ -1089,6 +1164,7 @@
   <script src="core/executive_ux.js?v=645"></script>
   <script src="core/diagnostics_ui.js?v=483"></script>
   <script src="core/memory_ui.js?v=480"></script>
+  <script src="core/summaries_ui.js?v=1"></script>
 </body>
 </html>
 

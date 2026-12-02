@@ -427,5 +427,3 @@ def test_summaries_over_http_author_and_permissions(srv):
     assert ex.rpc("save_summary", data)[0] == 403                  # executive can read but not write
     assert ex.rpc("summary_stats")[1]["total"] == 1
     assert ex.rpc("delete_summary", res["id"])[0] == 403
-    assert Client(base).req("/summaries")[0] in (302, 303)         # page needs a login
-    assert designer.req("/summaries")[0] == 200
