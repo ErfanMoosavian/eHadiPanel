@@ -17,6 +17,7 @@
     exec_analytics: '\u0622\u0645\u0627\u0631 \u0648 \u0646\u0645\u0648\u062f\u0627\u0631\u0647\u0627',
     event_pipeline: '\u0631\u0648\u06cc\u062f\u0627\u062f\u0647\u0627',
     letter_registry: '\u062f\u0628\u06cc\u0631\u062e\u0627\u0646\u0647',
+    summaries: '\u062e\u0644\u0627\u0635\u0647 \u062c\u0644\u0633\u0627\u062a',
   };
 
   // Surgically tag ONLY the 4 rows inside the "????? ???????????" card (zero collateral damage)
@@ -1135,6 +1136,7 @@
     const btnLetter = document.getElementById('navAction_letter_registry');
     const btnPorsline = document.getElementById('navAction_porsline_hub');
     const btnHealth = document.getElementById('navAction_data_health');
+    const btnSummaries = document.getElementById('navSummaries');  // خلاصه جلسات (نسخه وب)
     if (!btnDash || !btnExec || !btnMedia) return false;
     navList.dataset.ehGrouped = '1';
 
@@ -1172,7 +1174,7 @@
     navList.appendChild(mkHeader('\u0645\u06cc\u0632 \u06a9\u0627\u0631'));
     [btnDash, btnChat, btnExec].forEach(b => b && navList.appendChild(b));
     navList.appendChild(mkHeader('\u0639\u0645\u0644\u06cc\u0627\u062a \u0648 \u0645\u062d\u062a\u0648\u0627'));
-    [btnMedia, btnEvent, btnLetter].forEach(b => b && navList.appendChild(b));
+    [btnMedia, btnEvent, btnLetter, btnSummaries].forEach(b => b && navList.appendChild(b));
     navList.appendChild(mkHeader('\u062f\u0627\u062f\u0647\u200c\u0647\u0627 \u0648 \u0627\u0633\u0646\u0627\u062f'));
     [btnPorsline, btnDocs, btnHealth].forEach(b => b && navList.appendChild(b));
 
