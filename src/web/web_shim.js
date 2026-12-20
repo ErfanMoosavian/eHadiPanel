@@ -114,25 +114,92 @@
     };
   }
 
+  function hasPerm(perms, perm) {
+    if (!Array.isArray(perms)) return false;
+    return perms.indexOf('*') !== -1 || perms.indexOf(perm) !== -1;
+  }
+
+  function applyRoleVisibility(me) {
+    var perms = (me && me.permissions) || [];
+    var rules = [
+      { sel: "#sidebar .nav-btn[onclick*=\"'docs'\"]", ok: hasPerm(perms, 'documents.manage') },
+      { sel: "#sidebar .nav-btn[onclick*=\"'settings'\"]", ok: hasPerm(perms, '*') || hasPerm(perms, 'logs.view') || hasPerm(perms, 'backup.run') },
+      { sel: "#sidebar .eh-diag-sb-btn", ok: hasPerm(perms, 'logs.view') },
+      { sel: "#sidebar .eh-mem-sb-btn", ok: hasPerm(perms, 'brain.manage') }
+    ];
+    rules.forEach(function (r) {
+      document.querySelectorAll(r.sel).forEach(function (el) {
+        if (!r.ok) el.classList.add('eh-web-hidden');
+        else el.classList.remove('eh-web-hidden');
+      });
+    });
+  }
+
+  function mountUserBar(box) {
+    var host = document.querySelector('#proTopbar .pro-topbar-left');
+    if (host) {
+      if (box.parentElement !== host) host.appendChild(box);
+      return true;
+    }
+    if (!box.parentElement && document.body) document.body.appendChild(box);
+    return false;
+  }
+
   function userChip() {
     fetch('/api/me', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (me) {
       if (!me || !me.ok) return;
+      window.__ehWebUser = me;
+      applyRoleVisibility(me);
+
+      var sb = document.getElementById('sidebar');
+      if (sb && window.MutationObserver && !sb._ehRbacObs) {
+        sb._ehRbacObs = new MutationObserver(function () { applyRoleVisibility(me); });
+        sb._ehRbacObs.observe(sb, { childList: true, subtree: true });
+      }
+
+      var existing = document.getElementById('eh-web-userbar');
+      if (existing) existing.remove();
       var box = document.createElement('div');
-      box.style.cssText = 'position:fixed;bottom:10px;left:10px;z-index:99999;display:flex;gap:8px;align-items:center;' +
-        'padding:6px 10px;border-radius:10px;font:12px Vazirmatn,Tahoma,sans-serif;color:#dfe6f3;' +
-        'background:rgba(10,16,32,.85);border:1px solid rgba(255,255,255,.12);direction:rtl';
-      var t = document.createElement('span');
-      t.textContent = me.display_name + ' — ' + me.role_label;
-      var b = document.createElement('button');
-      b.textContent = 'خروج';
-      b.style.cssText = 'cursor:pointer;border:0;border-radius:6px;padding:3px 8px;background:#2a3550;color:#fff;font:inherit';
-      b.onclick = function () {
+      box.id = 'eh-web-userbar';
+
+      var nameEl = document.createElement('span');
+      nameEl.className = 'eh-ub-name';
+      var rawName = (me.display_name || '').trim();
+      var looksBroken = !rawName || /^[?\u061F\uFFFD\s]+$/.test(rawName);
+      nameEl.textContent = looksBroken ? (me.username || '\u06a9\u0627\u0631\u0628\u0631') : rawName;
+
+      var roleEl = document.createElement('span');
+      roleEl.className = 'eh-ub-role';
+      roleEl.textContent = me.role_label || me.role;
+      roleEl.title = roleEl.textContent;
+
+      box.appendChild(nameEl);
+      box.appendChild(roleEl);
+
+      if (hasPerm(me.permissions, 'courses.view')) {
+        var lnk = document.createElement('a');
+        lnk.className = 'eh-ub-link';
+        lnk.href = '/taxonomy';
+        lnk.textContent = '\u0633\u0627\u062e\u062a\u0627\u0631 \u06a9\u0627\u0631\u06af\u0631\u0648\u0647\u200c\u0647\u0627';
+        box.appendChild(lnk);
+      }
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'eh-ub-logout';
+      btn.textContent = '\u062e\u0631\u0648\u062c';
+      btn.onclick = function () {
         fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).then(function () { window.location.href = '/login'; });
       };
-      var lnk = document.createElement('a');
-      lnk.href = '/taxonomy'; lnk.textContent = 'ساختار کارگروه‌ها';
-      lnk.style.cssText = 'color:#9ec0ff;text-decoration:none';
-      box.appendChild(t); box.appendChild(lnk); box.appendChild(b); document.body.appendChild(box);
+      box.appendChild(btn);
+
+      if (!mountUserBar(box) && window.MutationObserver && document.body) {
+        var obs = new MutationObserver(function () {
+          if (mountUserBar(box)) obs.disconnect();
+        });
+        obs.observe(document.body, { childList: true, subtree: true });
+        setTimeout(function () { obs.disconnect(); }, 15000);
+      }
     }).catch(function () {});
   }
 

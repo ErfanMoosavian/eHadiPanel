@@ -50,3 +50,115 @@ body.eh-web-mode [class*="voice-copilot"],
 body.eh-web-mode .eh-web-hidden {
   display: none !important;
 }
+
+/* === Phase 2: Topbar-docked user bar (dark & light themes) & web modal cleanup === */
+body.eh-web-mode [data-pane="voice"] {
+  display: none !important;
+}
+
+#proTopbar .pro-topbar-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+#eh-web-userbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  direction: rtl;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font: 11.5px/1 Vazirmatn, Tahoma, sans-serif;
+  color: #e6edf8;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+#proTopbar .pro-topbar-left #eh-web-userbar {
+  position: static !important;
+  margin-right: 4px;
+  box-shadow: none;
+}
+
+/* Safe fallback only if #proTopbar has not mounted yet */
+body > #eh-web-userbar {
+  position: fixed;
+  bottom: 12px;
+  left: 16px;
+  z-index: 9500;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+}
+
+#eh-web-userbar .eh-ub-name {
+  font-weight: 700;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#eh-web-userbar .eh-ub-role {
+  font-size: 10.5px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.22);
+  color: #c7d2fe;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#eh-web-userbar .eh-ub-link {
+  color: #93c5fd;
+  text-decoration: none;
+  padding: 4px 7px;
+  border-radius: 7px;
+  transition: background 0.15s ease;
+}
+#eh-web-userbar .eh-ub-link:hover {
+  background: rgba(147, 197, 253, 0.16);
+}
+
+#eh-web-userbar .eh-ub-logout {
+  cursor: pointer;
+  border: 0;
+  border-radius: 7px;
+  padding: 4px 8px;
+  background: rgba(239, 68, 68, 0.20);
+  color: #fecaca;
+  font: inherit;
+  transition: background 0.15s ease;
+}
+#eh-web-userbar .eh-ub-logout:hover {
+  background: rgba(239, 68, 68, 0.34);
+}
+
+/* Light theme */
+body[data-studio-theme="light"] #eh-web-userbar {
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+body[data-studio-theme="light"] #eh-web-userbar .eh-ub-role {
+  background: rgba(79, 70, 229, 0.10);
+  color: #3730a3;
+}
+body[data-studio-theme="light"] #eh-web-userbar .eh-ub-link {
+  color: #2563eb;
+}
+body[data-studio-theme="light"] #eh-web-userbar .eh-ub-link:hover {
+  background: rgba(37, 99, 235, 0.10);
+}
+body[data-studio-theme="light"] #eh-web-userbar .eh-ub-logout {
+  background: rgba(220, 38, 38, 0.10);
+  color: #b91c1c;
+}
+body[data-studio-theme="light"] #eh-web-userbar .eh-ub-logout:hover {
+  background: rgba(220, 38, 38, 0.20);
+}
