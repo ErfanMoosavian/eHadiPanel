@@ -3,135 +3,488 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ساختار کارگروه‌ها — پنل مدیریت مؤسسه امام هادی</title>
+<title>ساختار کارگروه‌ها - پنل مدیریت مؤسسه امام هادی</title>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;background:#050811;color:#e8edf7;font:14px/1.7 Vazirmatn,Tahoma,sans-serif}
-  main{max-width:880px;margin:0 auto;padding:20px 16px 60px}
-  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-  h1{font-size:19px;margin:6px 0}
-  a{color:#7fa4ff;text-decoration:none}
-  .hint{color:#9fb0cf;font-size:13px;margin:4px 0 16px}
-  .card{background:#0d1426;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;margin:12px 0}
-  .wg{font-weight:600;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-  .sub{margin:8px 14px 0 0;padding:8px 12px;border-radius:10px;border:1px dashed rgba(255,255,255,.18)}
-  .sub b{color:#9ec0ff}
-  .meta{color:#9fb0cf;font-size:12px}
-  button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:5px 12px;background:#2a3550;color:#fff}
-  button.primary{background:#3b6df0}
-  button.danger{background:#7a2b36}
-  form{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:end}
-  label{display:block;font-size:12px;color:#aab6cf;margin-bottom:4px}
-  input,select{width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:#080d1b;color:inherit;font:inherit}
-  #msg{min-height:22px;color:#ffd27f;font-size:13px}
-  .ro form,.ro .actions{display:none}
+  * { box-sizing: border-box; }
+  :root {
+    --p: #38bdf8; --p2: #6366f1; --p-rgb: 56, 189, 248; --p2-rgb: 99, 102, 241;
+    --bg: #070d1c; --bg-g1: rgba(56, 189, 248, 0.11); --bg-g2: rgba(99, 102, 241, 0.10);
+    --surface: rgba(16, 26, 48, 0.80); --surface-strong: rgba(18, 30, 54, 0.94);
+    --sub-bg: rgba(10, 18, 36, 0.58); --inp-bg: rgba(7, 13, 25, 0.65);
+    --border: rgba(255, 255, 255, 0.10); --border-hi: rgba(255, 255, 255, 0.18);
+    --fg: #eef4fc; --fg-soft: #b8c7dc; --fg-muted: #7f94b0;
+    --ok: #34d399; --ok-rgb: 52, 211, 153; --warn: #fbbf24; --warn-rgb: 251, 191, 36;
+    --err: #f87171; --err-rgb: 248, 113, 113; --shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  }
+  body[data-accent-scheme="emerald"] {
+    --p: #14b8a6; --p2: #10b981; --p-rgb: 20, 184, 166; --p2-rgb: 16, 185, 129;
+    --bg: #061718; --bg-g1: rgba(20, 184, 166, 0.13); --bg-g2: rgba(16, 185, 129, 0.09);
+    --surface: rgba(11, 34, 36, 0.80); --surface-strong: rgba(14, 42, 44, 0.94);
+    --sub-bg: rgba(6, 23, 24, 0.60); --inp-bg: rgba(4, 16, 18, 0.65);
+  }
+  body[data-studio-theme="light"] {
+    --p: #1d4e89; --p2: #2563eb; --p-rgb: 29, 78, 137; --p2-rgb: 37, 99, 235;
+    --bg: #d9e2ee; --bg-g1: rgba(29, 78, 137, 0.11); --bg-g2: rgba(15, 118, 110, 0.08);
+    --surface: #f4f7fc; --surface-strong: #eaf0f8;
+    --sub-bg: #e3ebf5; --inp-bg: #dfe7f2;
+    --border: #b3c3d8; --border-hi: #92a9c7;
+    --fg: #101e36; --fg-soft: #2e4363; --fg-muted: #455b7a;
+    --ok: #047857; --ok-rgb: 4, 120, 87; --warn: #9e4c06; --warn-rgb: 158, 76, 6;
+    --err: #b42318; --err-rgb: 180, 35, 24; --shadow: 0 9px 26px -12px rgba(16, 30, 54, 0.16);
+  }
+  body[data-studio-theme="light"][data-accent-scheme="emerald"] {
+    --p: #114d4c; --p2: #0f766e; --p-rgb: 17, 77, 76; --p2-rgb: 15, 118, 110;
+    --bg: #dae5e1; --bg-g1: rgba(17, 77, 76, 0.10); --bg-g2: rgba(166, 110, 30, 0.085);
+    --surface: #f4f8f6; --surface-strong: #ebf2ef;
+    --sub-bg: #e2ebe7; --inp-bg: #e0e9e5;
+    --border: #b6cbc3; --border-hi: #94b2a8;
+    --fg: #0d2726; --fg-soft: #2f4e4c; --fg-muted: #476360;
+    --ok: #0c734f; --ok-rgb: 12, 115, 79; --warn: #9e4c06; --warn-rgb: 158, 76, 6;
+    --err: #b42318; --err-rgb: 180, 35, 24; --shadow: 0 9px 26px -12px rgba(13, 39, 38, 0.16);
+  }
+  body {
+    margin: 0; min-height: 100vh; color: var(--fg);
+    background:
+      radial-gradient(900px 500px at 88% -8%, var(--bg-g1), transparent 65%),
+      radial-gradient(760px 460px at 8% 105%, var(--bg-g2), transparent 65%),
+      var(--bg);
+    font: 13.5px/1.65 Vazirmatn, Tahoma, sans-serif;
+  }
+  .page-shell { max-width: 1220px; margin: 0 auto; padding: 18px 18px 64px; }
+  .topbar {
+    position: sticky; top: 12px; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 11px 16px; margin-bottom: 18px; border-radius: 16px;
+    background: var(--surface-strong); border: 1px solid var(--border); box-shadow: var(--shadow);
+  }
+  .tb-right { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .tb-icon {
+    width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--p); background: rgba(var(--p-rgb), 0.14);
+  }
+  .tb-crumb { font-size: 11px; color: var(--fg-muted); line-height: 1.3; }
+  .tb-title { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.35; }
+  .tb-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    cursor: pointer; border: 1px solid var(--border); border-radius: 10px; padding: 7px 13px;
+    font: inherit; font-size: 12px; font-weight: 700; color: var(--fg-soft);
+    background: rgba(148, 163, 184, 0.11); text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, filter 0.15s ease;
+  }
+  .btn:not(.primary):not(.danger):hover:not(:disabled) { background: rgba(148, 163, 184, 0.20); border-color: var(--border-hi); color: var(--fg); }
+  .btn.primary { background: linear-gradient(135deg, var(--p), var(--p2)); border-color: transparent; color: #fff; box-shadow: 0 5px 16px rgba(var(--p-rgb), 0.24); }
+  .btn.primary:hover:not(:disabled) { background: linear-gradient(135deg, var(--p), var(--p2)); border-color: transparent; color: #fff; filter: brightness(1.07); }
+  .btn.danger { background: rgba(var(--err-rgb), 0.13); border-color: rgba(var(--err-rgb), 0.24); color: var(--err); }
+  .btn.danger:hover:not(:disabled) { background: rgba(var(--err-rgb), 0.22); border-color: rgba(var(--err-rgb), 0.34); color: var(--err); }
+  .btn.sm { padding: 5px 10px; font-size: 11.5px; border-radius: 9px; }
+
+  .stats-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .stat-pill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; color: var(--fg-soft);
+    background: var(--surface); border: 1px solid var(--border);
+  }
+  .stat-pill strong { color: var(--p); font-size: 13px; }
+  .stat-pill.mode-ok strong { color: var(--ok); }
+  .stat-pill.ro-pill { color: var(--warn); border-color: rgba(var(--warn-rgb), 0.30); background: rgba(var(--warn-rgb), 0.10); }
+  .help-card { margin-bottom: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden; }
+  .help-card summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; padding: 10px 15px; font-size: 12.5px; font-weight: 700; color: var(--fg-soft); user-select: none; }
+  .help-card summary::-webkit-details-marker { display: none; }
+  .help-card summary .sum-l { display: inline-flex; align-items: center; gap: 7px; }
+  .help-card summary svg { color: var(--p); }
+  .help-card p { margin: 0; padding: 0 15px 13px; font-size: 12px; color: var(--fg-muted); line-height: 1.8; }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.85fr); gap: 18px; align-items: start; }
+  .workspace.is-ro { grid-template-columns: 1fr; }
+  .workspace.is-ro .editor-col, .workspace.is-ro .actions { display: none !important; }
+  .search-bar { position: relative; margin-bottom: 14px; }
+  .search-bar svg { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); color: var(--fg-muted); pointer-events: none; }
+  .inp, select.inp {
+    width: 100%; border-radius: 11px; padding: 9px 12px; font: inherit; font-size: 12.5px;
+    color: var(--fg); background: var(--inp-bg); border: 1px solid var(--border); outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .search-bar .inp { padding: 11px 38px 11px 14px; border-radius: 13px; background: var(--surface); box-shadow: var(--shadow); }
+  .inp:focus, select.inp:focus { border-color: var(--p); box-shadow: 0 0 0 3px rgba(var(--p-rgb), 0.16); }
+  select.inp option { background: var(--bg); color: var(--fg); }
+  #tree { display: flex; flex-direction: column; gap: 12px; }
+  .wg-card { border-radius: 16px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); padding: 14px 16px; transition: border-color 0.15s ease; }
+  .wg-card:hover { border-color: rgba(var(--p-rgb), 0.34); }
+  .wg-card.is-editing { border-color: var(--p); box-shadow: 0 0 0 2px rgba(var(--p-rgb), 0.20), var(--shadow); }
+  .wg-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .wg-title-grp { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .wg-badge-icon { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--p); background: rgba(var(--p-rgb), 0.13); }
+  .wg-name { font-size: 14.5px; font-weight: 800; color: var(--fg); }
+  .wg-subcount { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(var(--p-rgb), 0.12); color: var(--p); }
+  .actions { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .meta-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 9px; font-size: 11.5px; color: var(--fg-muted); }
+  .chip { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--fg-soft); background: rgba(148, 163, 184, 0.13); border: 1px solid var(--border); }
+  .chip.kw { color: var(--p); background: rgba(var(--p-rgb), 0.10); border-color: rgba(var(--p-rgb), 0.22); }
+  .subs-wrap { margin-top: 12px; padding-right: 16px; border-right: 2px solid rgba(var(--p-rgb), 0.28); display: flex; flex-direction: column; gap: 8px; }
+  .sub-card { position: relative; border-radius: 12px; background: var(--sub-bg); border: 1px solid var(--border); padding: 11px 13px; transition: border-color 0.15s ease; }
+  .sub-card::before { content: ''; position: absolute; top: 21px; right: -16px; width: 14px; height: 2px; background: rgba(var(--p-rgb), 0.28); }
+  .sub-card:hover { border-color: rgba(var(--p-rgb), 0.30); }
+  .sub-card.is-editing { border-color: var(--p); box-shadow: 0 0 0 2px rgba(var(--p-rgb), 0.18); }
+  .sub-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .sub-name { font-size: 13px; font-weight: 800; color: var(--fg); display: inline-flex; align-items: center; gap: 6px; }
+  .sub-name svg { color: var(--p2); }
+  .sub-tag { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; color: var(--p2); background: rgba(var(--p2-rgb), 0.14); }
+  .no-subs { margin-top: 10px; font-size: 11.5px; color: var(--fg-muted); }
+  .editor-col { position: sticky; top: 88px; }
+  .editor-card { border-radius: 18px; background: var(--surface-strong); border: 1px solid var(--border-hi); box-shadow: var(--shadow); padding: 16px; }
+  .ed-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 12px; background: var(--inp-bg); border: 1px solid var(--border); margin-bottom: 14px; }
+  .ed-tab { border: 0; border-radius: 9px; padding: 8px 10px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; color: var(--fg-muted); background: transparent; transition: background 0.15s ease, color 0.15s ease; }
+  .ed-tab.active { color: #fff; background: linear-gradient(135deg, var(--p), var(--p2)); box-shadow: 0 4px 12px rgba(var(--p-rgb), 0.24); }
+  .ed-title { font-size: 13.5px; font-weight: 800; margin: 0 0 10px; }
+  .editing-banner { display: none; align-items: center; gap: 8px; padding: 7px 11px; margin-bottom: 12px; border-radius: 10px; font-size: 11.5px; font-weight: 700; color: var(--warn); background: rgba(var(--warn-rgb), 0.12); border: 1px solid rgba(var(--warn-rgb), 0.28); }
+  .editing-banner.is-on { display: flex; }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 11px; }
+  .field label { font-size: 11.5px; font-weight: 700; color: var(--fg-soft); }
+  .form-acts { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .form-acts .btn.primary { flex: 1; }
+  .empty-box { text-align: center; padding: 36px 16px; border-radius: 16px; color: var(--fg-muted); background: var(--surface); border: 1px dashed var(--border-hi); }
+  .confirm-bg { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(2, 8, 20, 0.56); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+  .confirm-bg.is-open { display: flex; }
+  .confirm-card { width: min(420px, 100%); border-radius: 18px; background: var(--surface-strong); border: 1px solid var(--border-hi); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); padding: 20px; }
+  .confirm-card h3 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; gap: 8px; color: var(--err); }
+  .confirm-card p { margin: 0 0 18px; font-size: 13px; color: var(--fg-soft); }
+  .confirm-acts { display: flex; justify-content: flex-end; gap: 8px; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px); z-index: 300; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 12px; font-size: 12.5px; font-weight: 700; color: #fff; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(var(--ok-rgb), 0.35); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32); opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; }
+  .toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.is-err { border-color: rgba(var(--err-rgb), 0.45); }
+  .toast svg { color: #34d399; }
+  .toast.is-err svg { color: #f87171; }
+  @media (max-width: 900px) { .workspace { grid-template-columns: 1fr; } .editor-col { position: static; } }
 </style>
 </head>
 <body>
-<main id="app">
-  <header>
-    <h1>ساختار کارگروه‌ها و زیرگروه‌ها</h1>
-    <a href="/">← بازگشت به پنل</a>
+<div class="page-shell">
+  <header class="topbar">
+    <div class="tb-right">
+      <div class="tb-icon">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5-10-5 10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+      </div>
+      <div>
+        <div class="tb-crumb">مؤسسه امام هادی علیه‌السلام &lsaquo; ساختار کارگروه‌ها و زیرگروه‌ها</div>
+        <h1 class="tb-title">ساختار کارگروه‌ها و زیرگروه‌ها</h1>
+      </div>
+    </div>
+    <div class="tb-left">
+      <a href="/" class="btn primary">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        <span>بازگشت به پنل</span>
+      </a>
+    </div>
   </header>
-  <p class="hint">هر دوره به یک زیرگروه یا مستقیم به یک کارگروه وصل می‌شود. در آمار، زیرگروه‌ها (مثل حدیث‌خوانی) به‌صورت پیش‌فرض داخل کارگروه خودشان شمرده می‌شوند؛ نمایش جداگانه از «هسته حافظه ← تنظیمات داده» قابل تغییر است.
-    «نام‌های دیگر» عنوان‌هایی است که در فایل‌های اکسل برای همین بخش آمده، و «کلیدواژه‌ی دوره» عبارتی است که اگر در عنوان دوره باشد، آن دوره به این زیرگروه می‌رود.</p>
-  <div id="msg" role="status"></div>
-  <div id="tree"></div>
 
-  <div class="card" id="formsWrap">
-    <form id="wgForm">
-      <div><label>نام کارگروه</label><input id="wgName" required></div>
-      <div><label>نام‌های دیگر (با کاما)</label><input id="wgAliases"></div>
-      <div><button class="primary" type="submit" id="wgBtn">افزودن کارگروه</button></div>
-    </form>
+  <div class="stats-row">
+    <div class="stat-pill"><strong id="statWg">0</strong><span>کارگروه</span></div>
+    <div class="stat-pill"><strong id="statSub">0</strong><span>زیرگروه</span></div>
+    <div class="stat-pill" id="statModeWrap"><strong id="statMode">-</strong></div>
+    <div class="stat-pill ro-pill" id="roPill" style="display:none">حالت مشاهده (بدون مجوز ویرایش)</div>
   </div>
-  <div class="card" id="subWrap">
-    <form id="subForm">
-      <div><label>کارگروه</label><select id="subWg" required></select></div>
-      <div><label>نام زیرگروه</label><input id="subName" required></div>
-      <div><label>عنوان در آمار (اختیاری)</label><input id="subLabel"></div>
-      <div><label>نام‌های دیگر (با کاما)</label><input id="subAliases"></div>
-      <div><label>کلیدواژه‌ی دوره (با کاما)</label><input id="subKw"></div>
-      <div><button class="primary" type="submit" id="subBtn">افزودن زیرگروه</button></div>
-    </form>
+
+  <details class="help-card">
+    <summary>
+      <span class="sum-l">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <span>راهنمای کوتاه دسته‌بندی</span>
+      </span>
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <p>هر دوره به یک زیرگروه یا مستقیم به یک کارگروه متصل می‌شود. در آمار، زیرگروه‌ها (مثل حدیث‌خوانی) به‌صورت پیش‌فرض داخل کارگروه خودشان شمارش می‌شوند؛ تغییر این حالت از «هسته حافظه ← تنظیمات داده» انجام می‌شود. «نام‌های دیگر» عنوان‌های معادل در فایل‌های اکسل است و «کلیدواژه‌ی دوره» عبارتی است که اگر در عنوان دوره باشد، آن دوره را به این زیرگروه می‌برد.</p>
+  </details>
+
+  <div class="workspace" id="workspace">
+    <section class="tree-col">
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" class="inp" id="searchInp" placeholder="جستجو در نام کارگروه، زیرگروه، نام‌های دیگر یا کلیدواژه..." autocomplete="off">
+      </div>
+      <div id="tree"></div>
+    </section>
+
+    <aside class="editor-col">
+      <div class="editor-card">
+        <div class="ed-tabs">
+          <button type="button" class="ed-tab active" id="tabWg">کارگروه</button>
+          <button type="button" class="ed-tab" id="tabSub">زیرگروه</button>
+        </div>
+
+        <form id="wgForm">
+          <h2 class="ed-title" id="wgFormTitle">افزودن کارگروه جدید</h2>
+          <div class="editing-banner" id="wgBanner"><span id="wgBannerTxt"></span></div>
+          <div class="field"><label>نام کارگروه</label><input class="inp" id="wgName" placeholder="مثلاً: کارگروه حدیث" required autocomplete="off"></div>
+          <div class="field"><label>نام‌های دیگر (با کاما یا خط جدید)</label><input class="inp" id="wgAliases" placeholder="مثلاً: حدیث خوانی، انس با الکافی" autocomplete="off"></div>
+          <div class="form-acts">
+            <button type="submit" class="btn primary" id="wgBtn">افزودن کارگروه</button>
+            <button type="button" class="btn" id="wgCancel" style="display:none">انصراف</button>
+          </div>
+        </form>
+
+        <form id="subForm" style="display:none">
+          <h2 class="ed-title" id="subFormTitle">افزودن زیرگروه جدید</h2>
+          <div class="editing-banner" id="subBanner"><span id="subBannerTxt"></span></div>
+          <div class="field"><label>کارگروه والد</label><select class="inp" id="subWg" required></select></div>
+          <div class="field"><label>نام زیرگروه</label><input class="inp" id="subName" placeholder="مثلاً: حدیث‌خوانی" required autocomplete="off"></div>
+          <div class="field"><label>عنوان در آمار (اختیاری)</label><input class="inp" id="subLabel" placeholder="در صورت خالی بودن، نام زیرگروه نمایش داده می‌شود" autocomplete="off"></div>
+          <div class="field"><label>نام‌های دیگر (با کاما)</label><input class="inp" id="subAliases" placeholder="مثلاً: حدیث خوانی، انس با الکافی" autocomplete="off"></div>
+          <div class="field"><label>کلیدواژه‌های دوره (با کاما)</label><input class="inp" id="subKw" placeholder="مثلاً: انس با الکافی، کتاب التوحید" autocomplete="off"></div>
+          <div class="form-acts">
+            <button type="submit" class="btn primary" id="subBtn">افزودن زیرگروه</button>
+            <button type="button" class="btn" id="subCancel" style="display:none">انصراف</button>
+          </div>
+        </form>
+      </div>
+    </aside>
   </div>
-</main>
+</div>
+
+<div class="confirm-bg" id="confirmBg">
+  <div class="confirm-card" role="dialog" aria-modal="true">
+    <h3>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+      <span>تأیید حذف</span>
+    </h3>
+    <p id="confirmText"></p>
+    <div class="confirm-acts">
+      <button type="button" class="btn" id="confirmCancel">انصراف</button>
+      <button type="button" class="btn danger" id="confirmYes">بله، حذف شود</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
 <script>
 (function () {
-  var $ = function (id) { return document.getElementById(id); };
-  var oldWg = '', oldSub = '', canEdit = false;
+  var THEME_KEY = 'ehadi_saas_theme';
+  var PALETTE_KEY = 'ehadi_accent_scheme';
+  var T = {
+    light: '\u0631\u0648\u0634\u0646',
+    dark: '\u062a\u06cc\u0631\u0647',
+    statWg: '\u06a9\u0627\u0631\u06af\u0631\u0648\u0647',
+    statSub: '\u0632\u06cc\u0631\u06af\u0631\u0648\u0647',
+    statRollup: '\u0646\u0645\u0627\u06cc\u0634 \u062f\u0631 \u0622\u0645\u0627\u0631: \u062a\u062c\u0645\u06cc\u0639\u200c\u0634\u062f\u0647',
+    statSplit: '\u0646\u0645\u0627\u06cc\u0634 \u062f\u0631 \u0622\u0645\u0627\u0631: \u062c\u062f\u0627\u06af\u0627\u0646\u0647',
+    addWgTitle: '\u0627\u0641\u0632\u0648\u062f\u0646 \u06a9\u0627\u0631\u06af\u0631\u0648\u0647 \u062c\u062f\u06cc\u062f',
+    editWgTitle: '\u0648\u06cc\u0631\u0627\u06cc\u0634 \u06a9\u0627\u0631\u06af\u0631\u0648\u0647',
+    addSubTitle: '\u0627\u0641\u0632\u0648\u062f\u0646 \u0632\u06cc\u0631\u06af\u0631\u0648\u0647 \u062c\u062f\u06cc\u062f',
+    editSubTitle: '\u0648\u06cc\u0631\u0627\u06cc\u0634 \u0632\u06cc\u0631\u06af\u0631\u0648\u0647',
+    btnAddWg: '\u0627\u0641\u0632\u0648\u062f\u0646 \u06a9\u0627\u0631\u06af\u0631\u0648\u0647',
+    btnSaveWg: '\u0630\u062e\u06cc\u0631\u0647 \u062a\u063a\u06cc\u06cc\u0631\u0627\u062a',
+    btnAddSub: '\u0627\u0641\u0632\u0648\u062f\u0646 \u0632\u06cc\u0631\u06af\u0631\u0648\u0647',
+    btnSaveSub: '\u0630\u062e\u06cc\u0631\u0647 \u062a\u063a\u06cc\u06cc\u0631\u0627\u062a',
+    btnEdit: '\u0648\u06cc\u0631\u0627\u06cc\u0634',
+    btnDelete: '\u062d\u0630\u0641',
+    btnAddSubHere: '\u0632\u06cc\u0631\u06af\u0631\u0648\u0647 \u062c\u062f\u06cc\u062f',
+    subTag: '\u0632\u06cc\u0631\u06af\u0631\u0648\u0647',
+    noSubs: '\u0647\u0646\u0648\u0632 \u0632\u06cc\u0631\u06af\u0631\u0648\u0647\u06cc \u0628\u0631\u0627\u06cc \u0627\u06cc\u0646 \u06a9\u0627\u0631\u06af\u0631\u0648\u0647 \u062b\u0628\u062a \u0646\u0634\u062f\u0647 \u0627\u0633\u062a.',
+    emptyTree: '\u0647\u0646\u0648\u0632 \u06a9\u0627\u0631\u06af\u0631\u0648\u0647\u06cc \u062b\u0628\u062a \u0646\u0634\u062f\u0647 \u0627\u0633\u062a.',
+    noMatch: '\u0645\u0648\u0631\u062f\u06cc \u0628\u0627 \u0639\u0628\u0627\u0631\u062a \u062c\u0633\u062a\u062c\u0648\u0634\u062f\u0647 \u067e\u06cc\u062f\u0627 \u0646\u0634\u062f.',
+    lblAliases: '\u0646\u0627\u0645\u200c\u0647\u0627\u06cc \u062f\u06cc\u06af\u0631:',
+    lblStatTitle: '\u0639\u0646\u0648\u0627\u0646 \u062f\u0631 \u0622\u0645\u0627\u0631:',
+    lblKw: '\u06a9\u0644\u06cc\u062f\u0648\u0627\u0698\u0647\u200c\u0647\u0627\u06cc \u062f\u0648\u0631\u0647:',
+    saved: '\u0628\u0627 \u0645\u0648\u0641\u0642\u06cc\u062a \u0630\u062e\u06cc\u0631\u0647 \u0634\u062f.',
+    deleted: '\u0628\u0627 \u0645\u0648\u0641\u0642\u06cc\u062a \u062d\u0630\u0641 \u0634\u062f.',
+    errLoad: '\u062f\u0633\u062a\u0631\u0633\u06cc \u0646\u062f\u0627\u0631\u06cc\u062f \u06cc\u0627 \u062e\u0637\u0627 \u062f\u0631 \u062f\u0631\u06cc\u0627\u0641\u062a \u0627\u0637\u0644\u0627\u0639\u0627\u062a.',
+    errConn: '\u062e\u0637\u0627 \u062f\u0631 \u0627\u0631\u062a\u0628\u0627\u0637 \u0628\u0627 \u0633\u0631\u0648\u0631.',
+    delWgQ: '\u0622\u06cc\u0627 \u06a9\u0627\u0631\u06af\u0631\u0648\u0647 \u00ab',
+    delSubQ: '\u0622\u06cc\u0627 \u0632\u06cc\u0631\u06af\u0631\u0648\u0647 \u00ab',
+    delEnd: '\u00bb \u062d\u0630\u0641 \u0634\u0648\u062f\u061f',
+    editingBadge: '\u062f\u0631 \u062d\u0627\u0644 \u0648\u06cc\u0631\u0627\u06cc\u0634: '
+  };
+  var ICONS = {
+    folder: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+    branch: '<line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    trash: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>',
+    plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+    moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>'
+  };
+  function $(id) { return document.getElementById(id); }
+  function svg(name, sz) {
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', String(sz || 14)); s.setAttribute('height', String(sz || 14));
+    s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.9');
+    s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round');
+    s.innerHTML = ICONS[name] || ''; return s;
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
+  function mkBtn(cls, iconName, text, fn) { var b = el('button', cls); b.type = 'button'; if (iconName) b.appendChild(svg(iconName, 13)); if (text) b.appendChild(el('span', '', text)); b.onclick = fn; return b; }
+  function csv(v) { return String(v || '').split(/[,\u060C\n]/).map(function (x) { return x.trim(); }).filter(Boolean); }
+
+  function applyTheme(t) {
+    var val = (t === 'dark') ? 'dark' : 'light';
+    document.body.setAttribute('data-studio-theme', val);
+    try { localStorage.setItem(THEME_KEY, val); } catch (_) {}
+    var tb = $('themeBtn'); if (tb) { tb.innerHTML = ''; tb.appendChild(svg(val === 'light' ? 'moon' : 'sun', 14)); tb.appendChild(el('span', '', val === 'light' ? T.dark : T.light)); }
+  }
+  function applyPalette(p) {
+    var val = (p === 'emerald') ? 'emerald' : 'navy';
+    document.body.setAttribute('data-accent-scheme', val);
+    try { localStorage.setItem(PALETTE_KEY, val); } catch (_) {}
+    document.querySelectorAll('.pdot').forEach(function (d) { d.classList.toggle('active', d.getAttribute('data-pal') === val); });
+  }
+  var initTheme = 'light', initPal = 'navy';
+  try { initTheme = localStorage.getItem(THEME_KEY) || 'light'; } catch (_) {}
+  try { initPal = localStorage.getItem(PALETTE_KEY) || 'navy'; } catch (_) {}
+  applyTheme(initTheme); applyPalette(initPal);
+
+
+  var toastTimer = null;
+  function toast(msg, isErr) {
+    var t = $('toast'); t.className = 'toast is-show' + (isErr ? ' is-err' : '');
+    t.innerHTML = ''; t.appendChild(svg(isErr ? 'alert' : 'check', 15)); t.appendChild(el('span', '', msg));
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('is-show'); }, isErr ? 4000 : 2600);
+  }
   function rpc(method) {
     var args = Array.prototype.slice.call(arguments, 1);
-    return fetch('/rpc/' + method, { method: 'POST', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ args: args }) })
+    return fetch('/rpc/' + method, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ args: args }) })
       .then(function (r) { if (r.status === 401) { location.href = '/login'; return new Promise(function () {}); } return r.json(); });
   }
-  function say(t) { $('msg').textContent = t || ''; }
-  function csv(v) { return v.split(/[,،\n]/).map(function (x) { return x.trim(); }).filter(Boolean); }
-  function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
-  function btn(text, cls, fn) { var b = el('button', text, cls); b.type = 'button'; b.onclick = fn; return b; }
 
-  function render(d) {
-    var tree = $('tree'); tree.textContent = '';
-    var sel = $('subWg'); sel.textContent = '';
-    d.workgroups.forEach(function (w) {
-      var o = el('option', w.name); o.value = w.name; sel.appendChild(o);
-      var card = el('div', null, 'card'), head = el('div', null, 'wg');
-      head.appendChild(el('span', w.name));
-      var act = el('span', null, 'actions');
-      act.appendChild(btn('ویرایش', '', function () { oldWg = w.name; $('wgName').value = w.name; $('wgAliases').value = (w.aliases || []).join('، '); $('wgBtn').textContent = 'ذخیره کارگروه'; $('wgName').focus(); }));
-      act.appendChild(document.createTextNode(' '));
-      act.appendChild(btn('حذف', 'danger', function () {
-        if (!confirm('کارگروه «' + w.name + '» حذف شود؟')) return;
-        rpc('delete_workgroup', w.name).then(function (r) { say(r.ok ? 'حذف شد.' : r.error); load(); });
-      }));
-      head.appendChild(act); card.appendChild(head);
-      if ((w.aliases || []).length) card.appendChild(el('div', 'نام‌های دیگر: ' + w.aliases.join('، '), 'meta'));
-      d.subgroups.filter(function (s) { return s.workgroup === w.name; }).forEach(function (s) {
-        var row = el('div', null, 'sub'), h = el('div', null, 'wg');
-        var t = el('span'); t.appendChild(el('b', 'زیرگروه: ')); t.appendChild(document.createTextNode(s.name)); h.appendChild(t);
-        var a2 = el('span', null, 'actions');
-        a2.appendChild(btn('ویرایش', '', function () {
-          oldSub = s.name; $('subWg').value = s.workgroup; $('subName').value = s.name; $('subLabel').value = s.label || '';
-          $('subAliases').value = (s.aliases || []).join('، '); $('subKw').value = (s.course_keywords || []).join('، ');
-          $('subBtn').textContent = 'ذخیره زیرگروه'; $('subName').focus();
-        }));
-        a2.appendChild(document.createTextNode(' '));
-        a2.appendChild(btn('حذف', 'danger', function () {
-          if (!confirm('زیرگروه «' + s.name + '» حذف شود؟')) return;
-          rpc('delete_subgroup', s.name).then(function (r) { say(r.ok ? 'حذف شد.' : r.error); load(); });
-        }));
-        h.appendChild(a2); row.appendChild(h);
-        row.appendChild(el('div', 'عنوان در آمار: ' + (s.label || s.name), 'meta'));
-        if ((s.aliases || []).length) row.appendChild(el('div', 'نام‌های دیگر: ' + s.aliases.join('، '), 'meta'));
-        if ((s.course_keywords || []).length) row.appendChild(el('div', 'کلیدواژه‌ی دوره: ' + s.course_keywords.join('، '), 'meta'));
-        card.appendChild(row);
+  var state = { data: { workgroups: [], subgroups: [], split_subgroups: false }, oldWg: '', oldSub: '', canEdit: false, tab: 'wg' };
+  var confirmCb = null;
+  function askConfirm(text, onYes) { $('confirmText').textContent = text; confirmCb = onYes; $('confirmBg').classList.add('is-open'); }
+  function closeConfirm() { $('confirmBg').classList.remove('is-open'); confirmCb = null; }
+  $('confirmCancel').onclick = closeConfirm;
+  $('confirmYes').onclick = function () { var fn = confirmCb; closeConfirm(); if (fn) fn(); };
+  var cDown = false, cUp = false;
+  $('confirmBg').addEventListener('pointerdown', function (e) { cDown = (e.target === $('confirmBg')); cUp = false; });
+  $('confirmBg').addEventListener('pointerup', function (e) { cUp = (e.target === $('confirmBg')); });
+  $('confirmBg').addEventListener('click', function (e) { if (cDown && cUp && e.target === $('confirmBg')) closeConfirm(); cDown = cUp = false; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('confirmBg').classList.contains('is-open')) closeConfirm(); });
+
+  function setEdTab(tab) {
+    state.tab = tab;
+    $('tabWg').classList.toggle('active', tab === 'wg'); $('tabSub').classList.toggle('active', tab === 'sub');
+    $('wgForm').style.display = (tab === 'wg') ? '' : 'none'; $('subForm').style.display = (tab === 'sub') ? '' : 'none';
+  }
+  $('tabWg').onclick = function () { setEdTab('wg'); };
+  $('tabSub').onclick = function () { setEdTab('sub'); };
+
+  function resetWgForm() {
+    state.oldWg = ''; $('wgForm').reset(); $('wgFormTitle').textContent = T.addWgTitle; $('wgBtn').textContent = T.btnAddWg;
+    $('wgBanner').classList.remove('is-on'); $('wgCancel').style.display = 'none'; renderTree();
+  }
+  function resetSubForm() {
+    state.oldSub = ''; $('subName').value = ''; $('subLabel').value = ''; $('subAliases').value = ''; $('subKw').value = '';
+    $('subFormTitle').textContent = T.addSubTitle; $('subBtn').textContent = T.btnAddSub;
+    $('subBanner').classList.remove('is-on'); $('subCancel').style.display = 'none'; renderTree();
+  }
+  $('wgCancel').onclick = resetWgForm;
+  $('subCancel').onclick = resetSubForm;
+
+  function renderChipRow(labelText, items, chipCls) {
+    var row = el('div', 'meta-row'); row.appendChild(el('span', '', labelText));
+    items.forEach(function (it) { row.appendChild(el('span', 'chip ' + (chipCls || ''), it)); });
+    return row;
+  }
+  function renderStats() {
+    var d = state.data;
+    $('statWg').textContent = String((d.workgroups || []).length);
+    $('statSub').textContent = String((d.subgroups || []).length);
+    $('statMode').textContent = d.split_subgroups ? T.statSplit : T.statRollup;
+    $('statModeWrap').classList.add('mode-ok');
+    $('roPill').style.display = state.canEdit ? 'none' : '';
+    $('workspace').classList.toggle('is-ro', !state.canEdit);
+  }
+  function renderTree() {
+    var d = state.data, tree = $('tree'); tree.innerHTML = '';
+    var sel = $('subWg'), prevSel = sel.value; sel.innerHTML = '';
+    (d.workgroups || []).forEach(function (w) { var o = el('option', '', w.name); o.value = w.name; sel.appendChild(o); });
+    if (prevSel && (d.workgroups || []).some(function (w) { return w.name === prevSel; })) sel.value = prevSel;
+
+    var q = ($('searchInp').value || '').trim().toLowerCase(), wgs = d.workgroups || [];
+    if (!wgs.length) { tree.appendChild(el('div', 'empty-box', T.emptyTree)); return; }
+
+    var shown = 0;
+    wgs.forEach(function (w) {
+      var allSubs = (d.subgroups || []).filter(function (s) { return s.workgroup === w.name; });
+      var wgMatches = !q || [w.name].concat(w.aliases || []).some(function (s) { return String(s || '').toLowerCase().indexOf(q) !== -1; });
+      var matchedSubs = allSubs.filter(function (s) {
+        if (!q || wgMatches) return true;
+        return [s.name, s.label].concat(s.aliases || [], s.course_keywords || []).some(function (x) { return String(x || '').toLowerCase().indexOf(q) !== -1; });
       });
+      if (!wgMatches && !matchedSubs.length) return;
+      shown++;
+
+      var card = el('div', 'wg-card' + (state.oldWg === w.name ? ' is-editing' : ''));
+      var head = el('div', 'wg-head'), tGrp = el('div', 'wg-title-grp');
+      var ic = el('span', 'wg-badge-icon'); ic.appendChild(svg('folder', 17)); tGrp.appendChild(ic);
+      tGrp.appendChild(el('span', 'wg-name', w.name));
+      tGrp.appendChild(el('span', 'wg-subcount', allSubs.length + ' ' + T.statSub));
+      head.appendChild(tGrp);
+
+      var acts = el('div', 'actions');
+      acts.appendChild(mkBtn('btn sm', 'plus', T.btnAddSubHere, function () { resetSubForm(); $('subWg').value = w.name; setEdTab('sub'); $('subName').focus(); }));
+      acts.appendChild(mkBtn('btn sm', 'edit', T.btnEdit, function () {
+        state.oldWg = w.name; $('wgName').value = w.name; $('wgAliases').value = (w.aliases || []).join('\u060C ');
+        $('wgFormTitle').textContent = T.editWgTitle; $('wgBtn').textContent = T.btnSaveWg;
+        $('wgBannerTxt').textContent = T.editingBadge + w.name; $('wgBanner').classList.add('is-on'); $('wgCancel').style.display = '';
+        setEdTab('wg'); renderTree(); $('wgName').focus();
+      }));
+      acts.appendChild(mkBtn('btn danger sm', 'trash', T.btnDelete, function () {
+        askConfirm(T.delWgQ + w.name + T.delEnd, function () {
+          rpc('delete_workgroup', w.name).then(function (r) { toast(r.ok ? T.deleted : (r.error || T.errConn), !r.ok); if (r.ok) { if (state.oldWg === w.name) resetWgForm(); load(); } }).catch(function () { toast(T.errConn, true); });
+        });
+      }));
+      head.appendChild(acts); card.appendChild(head);
+      if ((w.aliases || []).length) card.appendChild(renderChipRow(T.lblAliases, w.aliases, ''));
+
+      if (matchedSubs.length) {
+        var sw = el('div', 'subs-wrap');
+        matchedSubs.forEach(function (s) {
+          var sc = el('div', 'sub-card' + (state.oldSub === s.name ? ' is-editing' : ''));
+          var sh = el('div', 'sub-head'), sn = el('div', 'sub-name');
+          sn.appendChild(svg('branch', 14)); sn.appendChild(el('span', 'sub-tag', T.subTag)); sn.appendChild(el('span', '', s.name)); sh.appendChild(sn);
+          var a2 = el('div', 'actions');
+          a2.appendChild(mkBtn('btn sm', 'edit', T.btnEdit, function () {
+            state.oldSub = s.name; $('subWg').value = s.workgroup; $('subName').value = s.name; $('subLabel').value = s.label || '';
+            $('subAliases').value = (s.aliases || []).join('\u060C '); $('subKw').value = (s.course_keywords || []).join('\u060C ');
+            $('subFormTitle').textContent = T.editSubTitle; $('subBtn').textContent = T.btnSaveSub;
+            $('subBannerTxt').textContent = T.editingBadge + s.name; $('subBanner').classList.add('is-on'); $('subCancel').style.display = '';
+            setEdTab('sub'); renderTree(); $('subName').focus();
+          }));
+          a2.appendChild(mkBtn('btn danger sm', 'trash', T.btnDelete, function () {
+            askConfirm(T.delSubQ + s.name + T.delEnd, function () {
+              rpc('delete_subgroup', s.name).then(function (r) { toast(r.ok ? T.deleted : (r.error || T.errConn), !r.ok); if (r.ok) { if (state.oldSub === s.name) resetSubForm(); load(); } }).catch(function () { toast(T.errConn, true); });
+            });
+          }));
+          sh.appendChild(a2); sc.appendChild(sh);
+          var stRow = el('div', 'meta-row'); stRow.appendChild(el('span', '', T.lblStatTitle)); stRow.appendChild(el('span', 'chip', s.label || s.name)); sc.appendChild(stRow);
+          if ((s.aliases || []).length) sc.appendChild(renderChipRow(T.lblAliases, s.aliases, ''));
+          if ((s.course_keywords || []).length) sc.appendChild(renderChipRow(T.lblKw, s.course_keywords, 'kw'));
+          sw.appendChild(sc);
+        });
+        card.appendChild(sw);
+      } else if (!allSubs.length) {
+        card.appendChild(el('div', 'no-subs', T.noSubs));
+      }
       tree.appendChild(card);
     });
-    $('app').classList.toggle('ro', !canEdit);
+    if (!shown) tree.appendChild(el('div', 'empty-box', T.noMatch));
   }
-  function load() { rpc('get_taxonomy').then(function (d) { if (d && d.ok) render(d); else say((d && d.error) || 'دسترسی ندارید.'); }); }
-
+  function load() {
+    rpc('get_taxonomy').then(function (d) { if (d && d.ok) { state.data = d; renderStats(); renderTree(); } else toast((d && d.error) || T.errLoad, true); }).catch(function () { toast(T.errConn, true); });
+  }
+  $('searchInp').addEventListener('input', renderTree);
   $('wgForm').onsubmit = function (e) {
     e.preventDefault();
-    rpc('save_workgroup', $('wgName').value, csv($('wgAliases').value), oldWg).then(function (r) {
-      say(r.ok ? 'ذخیره شد.' : r.error);
-      if (r.ok) { oldWg = ''; $('wgForm').reset(); $('wgBtn').textContent = 'افزودن کارگروه'; load(); }
-    });
+    rpc('save_workgroup', $('wgName').value, csv($('wgAliases').value), state.oldWg).then(function (r) { toast(r.ok ? T.saved : (r.error || T.errConn), !r.ok); if (r.ok) { resetWgForm(); load(); } }).catch(function () { toast(T.errConn, true); });
   };
   $('subForm').onsubmit = function (e) {
     e.preventDefault();
-    rpc('save_subgroup', $('subName').value, $('subWg').value, csv($('subAliases').value), csv($('subKw').value), $('subLabel').value, oldSub).then(function (r) {
-      say(r.ok ? 'ذخیره شد.' : r.error);
-      if (r.ok) { oldSub = ''; $('subName').value = $('subLabel').value = $('subAliases').value = $('subKw').value = ''; $('subBtn').textContent = 'افزودن زیرگروه'; load(); }
-    });
+    rpc('save_subgroup', $('subName').value, $('subWg').value, csv($('subAliases').value), csv($('subKw').value), $('subLabel').value, state.oldSub).then(function (r) { toast(r.ok ? T.saved : (r.error || T.errConn), !r.ok); if (r.ok) { resetSubForm(); load(); } }).catch(function () { toast(T.errConn, true); });
   };
   fetch('/api/me', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (me) {
-    canEdit = !!me && me.ok && (me.permissions.indexOf('*') >= 0 || me.permissions.indexOf('courses.edit') >= 0);
-    load();
-  });
+    state.canEdit = !!(me && me.ok && (me.permissions.indexOf('*') >= 0 || me.permissions.indexOf('courses.edit') >= 0));
+    setEdTab('wg'); renderStats(); load();
+  }).catch(function () { toast(T.errConn, true); });
 })();
 </script>
 </body>
