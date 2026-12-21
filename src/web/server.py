@@ -28,6 +28,9 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
 from src.web import permissions as P
+from src.web import payload_filter as PF
+from src.web.ops_routes import build_ops_routes
+from src.web.ops_phase3_routes import build_phase3_routes
 from src.web.auth import AuthStore, User
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "ui" / "web"
@@ -242,14 +245,228 @@ def create_app(api: Any, auth: AuthStore, secure_cookie: bool = False, audit: Ca
         resp.delete_cookie(COOKIE, path="/")
         return resp
 
+    avatars_dir = Path(auth.db_path).resolve().parent / "web_avatars"
+    avatars_dir.mkdir(parents=True, exist_ok=True)
+    _MAX_AVATAR_BYTES = 2 * 1024 * 1024
+
+    def _is_admin(u: User | None) -> bool:
+        return bool(u and P.role_has(u.role, "users.manage"))
+
+    def _detect_avatar_ext(data: bytes) -> tuple[str, str] | None:
+        if data.startswith(b"\x89PNG\r\n\x1a\n"):
+            return ".png", "image/png"
+        if data.startswith(b"\xff\xd8\xff"):
+            return ".jpg", "image/jpeg"
+        if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+            return ".webp", "image/webp"
+        return None
+
+    def _unlink_avatar(filename: str) -> None:
+        if not filename or "/" in filename or "\\" in filename or ".." in filename:
+            return
+        try:
+            target = (avatars_dir / filename).resolve()
+            if target.parent == avatars_dir.resolve() and target.is_file():
+                target.unlink(missing_ok=True)
+        except Exception:
+            pass
+
+    def _user_payload(u: User, include_perms: bool = False) -> dict[str, Any]:
+        av = getattr(u, "avatar_file", "") or ""
+        jt = getattr(u, "job_title", "") or ""
+        ver = Path(av).stem if av else ""
+        data: dict[str, Any] = {
+            "ok": True,
+            "id": u.id,
+            "username": u.username,
+            "display_name": u.display_name,
+            "job_title": jt,
+            "role": u.role,
+            "role_label": P.ROLES[u.role]["label"],
+            "active": u.active,
+            "has_avatar": bool(av),
+            "avatar_url": f"/api/avatar/{u.id}?v={ver}" if av else "",
+        }
+        if include_perms:
+            perms = P.ROLES[u.role]["perms"]
+            data["permissions"] = ["*"] if P.ALL in perms else sorted(perms)
+            data["is_admin"] = P.ALL in perms
+        return data
+
+    async def _save_avatar_for(target_uid: int, request: Request, actor: User) -> Response:
+        data = await request.body()
+        if not data:
+            return _json({"ok": False, "error": "\u0641\u0627\u06cc\u0644 \u0627\u0631\u0633\u0627\u0644\u06cc \u06cc\u06a9 \u062a\u0635\u0648\u06cc\u0631 \u0645\u0639\u062a\u0628\u0631 PNG/JPG/WebP \u0646\u06cc\u0633\u062a."}, 400)
+        if len(data) > _MAX_AVATAR_BYTES:
+            return _json({"ok": False, "error": "\u062d\u062c\u0645 \u062a\u0635\u0648\u06cc\u0631 \u0628\u06cc\u0634 \u0627\u0632 \u06f2 \u0645\u06af\u0627\u0628\u0627\u06cc\u062a \u0627\u0633\u062a."}, 413)
+        det = _detect_avatar_ext(data)
+        if not det:
+            return _json({"ok": False, "error": "\u0641\u0627\u06cc\u0644 \u0627\u0631\u0633\u0627\u0644\u06cc \u06cc\u06a9 \u062a\u0635\u0648\u06cc\u0631 \u0645\u0639\u062a\u0628\u0631 PNG/JPG/WebP \u0646\u06cc\u0633\u062a."}, 400)
+        ext, _ = det
+        fname = f"u{target_uid}_{secrets.token_hex(8)}{ext}"
+        dest = (avatars_dir / fname).resolve()
+        if dest.parent != avatars_dir.resolve():
+            return _json({"ok": False, "error": "\u0634\u0646\u0627\u0633\u0647 \u06a9\u0627\u0631\u0628\u0631 \u0646\u0627\u0645\u0639\u062a\u0628\u0631 \u0627\u0633\u062a."}, 400)
+        dest.write_bytes(data)
+        try:
+            old_fn = auth.set_avatar(target_uid, fname)
+        except ValueError as exc:
+            dest.unlink(missing_ok=True)
+            return _json({"ok": False, "error": str(exc)}, 404)
+        _unlink_avatar(old_fn)
+        u = auth.get_user_by_id(target_uid)
+        log("avatar:update", "ok", actor)
+        return _json(_user_payload(u, include_perms=(u.id == actor.id)) if u else {"ok": True})
+
+    async def _delete_avatar_for(target_uid: int, actor: User) -> Response:
+        try:
+            old_fn = auth.set_avatar(target_uid, "")
+        except ValueError as exc:
+            return _json({"ok": False, "error": str(exc)}, 404)
+        _unlink_avatar(old_fn)
+        u = auth.get_user_by_id(target_uid)
+        log("avatar:delete", "ok", actor)
+        return _json(_user_payload(u, include_perms=(u.id == actor.id)) if u else {"ok": True})
+
     async def api_me(request: Request) -> Response:
         user = current(request)
         if not user:
             return _json({"ok": False}, 401)
-        perms = P.ROLES[user.role]["perms"]
-        return _json({"ok": True, "username": user.username, "display_name": user.display_name,
-                      "role": user.role, "role_label": P.ROLES[user.role]["label"],
-                      "permissions": ["*"] if P.ALL in perms else sorted(perms)})
+        return _json(_user_payload(user, include_perms=True))
+
+    async def api_me_profile(request: Request) -> Response:
+        user = current(request)
+        if not user:
+            return _json({"ok": False}, 401)
+        try:
+            body = await request.json()
+        except Exception:
+            return _json({"ok": False, "error": "\u062f\u0631\u062e\u0648\u0627\u0633\u062a JSON \u0646\u0627\u0645\u0639\u062a\u0628\u0631 \u0627\u0633\u062a."}, 400)
+        dn = body.get("display_name") if isinstance(body, dict) else None
+        jt = body.get("job_title") if (isinstance(body, dict) and _is_admin(user)) else None
+        try:
+            updated = auth.update_user(user.id, display_name=dn, job_title=jt)
+        except ValueError as exc:
+            return _json({"ok": False, "error": str(exc)}, 400)
+        log("profile:update", "ok", user)
+        return _json(_user_payload(updated, include_perms=True))
+
+    async def api_me_password(request: Request) -> Response:
+        user = current(request)
+        if not user:
+            return _json({"ok": False}, 401)
+        try:
+            body = await request.json()
+            cur_pw = str(body.get("current_password") or "")
+            new_pw = str(body.get("new_password") or "")
+        except Exception:
+            return _json({"ok": False, "error": "\u062f\u0631\u062e\u0648\u0627\u0633\u062a JSON \u0646\u0627\u0645\u0639\u062a\u0628\u0631 \u0627\u0633\u062a."}, 400)
+        try:
+            auth.change_own_password(user.id, cur_pw, new_pw, keep_token=request.cookies.get(COOKIE))
+        except ValueError as exc:
+            return _json({"ok": False, "error": str(exc)}, 400)
+        log("profile:password", "ok", user)
+        return _json({"ok": True})
+
+    async def api_me_avatar(request: Request) -> Response:
+        user = current(request)
+        if not user:
+            return _json({"ok": False}, 401)
+        if request.method == "DELETE":
+            return await _delete_avatar_for(user.id, user)
+        return await _save_avatar_for(user.id, request, user)
+
+    async def api_get_avatar(request: Request) -> Response:
+        user = current(request)
+        if not user:
+            return _json({"ok": False}, 401)
+        try:
+            uid = int(request.path_params["uid"])
+        except Exception:
+            return _json({"ok": False, "error": "\u0634\u0646\u0627\u0633\u0647 \u06a9\u0627\u0631\u0628\u0631 \u0646\u0627\u0645\u0639\u062a\u0628\u0631 \u0627\u0633\u062a."}, 400)
+        if uid != user.id and not _is_admin(user):
+            return _json({"ok": False, "error": "\u062f\u0633\u062a\u0631\u0633\u06cc \u0641\u0642\u0637 \u0628\u0631\u0627\u06cc \u0645\u062f\u06cc\u0631 \u0627\u0631\u0634\u062f \u0645\u062c\u0627\u0632 \u0627\u0633\u062a."}, 403)
+        target_u = auth.get_user_by_id(uid)
+        av = (getattr(target_u, "avatar_file", "") or "") if target_u else ""
+        if not av or "/" in av or "\\" in av or ".." in av:
+            return _json({"ok": False, "error": "\u067e\u06cc\u062f\u0627 \u0646\u0634\u062f."}, 404)
+        fpath = (avatars_dir / av).resolve()
+        if fpath.parent != avatars_dir.resolve() or not fpath.is_file():
+            return _json({"ok": False, "error": "\u067e\u06cc\u062f\u0627 \u0646\u0634\u062f."}, 404)
+        return FileResponse(
+            fpath,
+            headers={"Cache-Control": "private, max-age=300", "X-Content-Type-Options": "nosniff"},
+        )
+
+    async def api_admin_users(request: Request) -> Response:
+        user = current(request)
+        if not user:
+            return _json({"ok": False}, 401)
+        if not _is_admin(user):
+            return _json({"ok": False, "error": "\u062f\u0633\u062a\u0631\u0633\u06cc \u0641\u0642\u0637 \u0628\u0631\u0627\u06cc \u0645\u062f\u06cc\u0631 \u0627\u0631\u0634\u062f \u0645\u062c\u0627\u0632 \u0627\u0633\u062a."}, 403)
+        if request.method == "GET":
+            users = [_user_payload(u) for u in auth.list_users()]
+            roles = [{"id": k, "label": v["label"]} for k, v in P.ROLES.items()]
+            return _json({"ok": True, "users": users, "roles": roles})
+        try:
+            body = await request.json()
+            u = auth.create_user(
+                str(body.get("username") or ""),
+                str(body.get("display_name") or ""),
+                str(body.get("role") or ""),
+                str(body.get("password") or ""),
+                job_title=str(body.get("job_title") or ""),
+            )
+        except ValueError as exc:
+            return _json({"ok": False, "error": str(exc)}, 400)
+        except Exception:
+            return _json({"ok": False, "error": "\u062f\u0631\u062e\u0648\u0627\u0633\u062a JSON \u0646\u0627\u0645\u0639\u062a\u0628\u0631 \u0627\u0633\u062a."}, 400)
+        log("admin:user_create", "ok", user)
+        return _json({"ok": True, "user": _user_payload(u)})
+
+    async def api_admin_user_update(request: Request) -> Response:
+        user = current(request)
+        if not user:
+            return _json({"ok": False}, 401)
+        if not _is_admin(user):
+            return _json({"ok": False, "error": "\u062f\u0633\u062a\u0631\u0633\u06cc \u0641\u0642\u0637 \u0628\u0631\u0627\u06cc \u0645\u062f\u06cc\u0631 \u0627\u0631\u0634\u062f \u0645\u062c\u0627\u0632 \u0627\u0633\u062a."}, 403)
+        try:
+            uid = int(request.path_params["uid"])
+            body = await request.json()
+        except Exception:
+            return _json({"ok": False, "error": "\u062f\u0631\u062e\u0648\u0627\u0633\u062a JSON \u0646\u0627\u0645\u0639\u062a\u0628\u0631 \u0627\u0633\u062a."}, 400)
+        dn = body.get("display_name") if "display_name" in body else None
+        jt = body.get("job_title") if "job_title" in body else None
+        rl = body.get("role") if "role" in body else None
+        act = bool(body["active"]) if "active" in body else None
+        pw = str(body.get("password") or "")
+        if uid == user.id and ((act is False) or (rl is not None and rl != "admin")):
+            return _json({"ok": False, "error": "\u0646\u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u06cc\u062f \u062d\u0633\u0627\u0628 \u06cc\u0627 \u0646\u0642\u0634 \u0645\u062f\u06cc\u0631\u0650 \u062e\u0648\u062f\u062a\u0627\u0646 \u0631\u0627 \u063a\u06cc\u0631\u0641\u0639\u0627\u0644 \u06cc\u0627 \u062a\u0646\u0632\u0644 \u062f\u0647\u06cc\u062f."}, 400)
+        if pw and len(pw) < 8:
+            return _json({"ok": False, "error": "\u0631\u0645\u0632 \u0639\u0628\u0648\u0631 \u0628\u0627\u06cc\u062f \u062d\u062f\u0627\u0642\u0644 8 \u0646\u0648\u06cc\u0633\u0647 \u0628\u0627\u0634\u062f."}, 400)
+        try:
+            u = auth.update_user(uid, display_name=dn, job_title=jt, role=rl, active=act)
+            if pw:
+                auth.reset_password_by_id(uid, pw, keep_token=request.cookies.get(COOKIE) if uid == user.id else None)
+        except ValueError as exc:
+            return _json({"ok": False, "error": str(exc)}, 400)
+        log("admin:user_update", "ok", user)
+        return _json({"ok": True, "user": _user_payload(u)})
+
+    async def api_admin_user_avatar(request: Request) -> Response:
+        user = current(request)
+        if not user:
+            return _json({"ok": False}, 401)
+        if not _is_admin(user):
+            return _json({"ok": False, "error": "\u062f\u0633\u062a\u0631\u0633\u06cc \u0641\u0642\u0637 \u0628\u0631\u0627\u06cc \u0645\u062f\u06cc\u0631 \u0627\u0631\u0634\u062f \u0645\u062c\u0627\u0632 \u0627\u0633\u062a."}, 403)
+        try:
+            uid = int(request.path_params["uid"])
+        except Exception:
+            return _json({"ok": False, "error": "\u0634\u0646\u0627\u0633\u0647 \u06a9\u0627\u0631\u0628\u0631 \u0646\u0627\u0645\u0639\u062a\u0628\u0631 \u0627\u0633\u062a."}, 400)
+        if request.method == "DELETE":
+            return await _delete_avatar_for(uid, user)
+        return await _save_avatar_for(uid, request, user)
+
 
     # ---- RPC -------------------------------------------------------------
     def _check_args(method: str, args: list) -> str | None:
@@ -283,6 +500,10 @@ def create_app(api: Any, auth: AuthStore, secure_cookie: bool = False, audit: Ca
                 fn = getattr(svc, method, None)
         if not callable(fn):
             return {"ok": False, "error": "متد وجود ندارد."}
+        blocked = PF.check_pre_call(user.role, method, args, api=api)
+        if blocked is not None:
+            return blocked
+        args = PF.prepare_args(user.role, method, args)
         if method == "ask_ai_stream" and args:
             hub.claim(str(args[0]), token)
         if method == "get_settings":  # never send the API key to the browser
@@ -299,7 +520,26 @@ def create_app(api: Any, auth: AuthStore, secure_cookie: bool = False, audit: Ca
             out_dir.mkdir(parents=True)
             _ctx.files = CallFiles(out_dir, staged)
             try:
-                result = fn(*args)
+                if method == "export_executive_report" and args and isinstance(args[0], dict) and (not PF.can_view_finance(user.role) or PF.is_scoped_role(user.role)):
+                    p0 = args[0]
+                    fmt = str(p0.get("format") or "pdf").lower()
+                    if fmt == "xlsx":
+                        from datetime import datetime
+                        from src.reports.report_studio import export_analytics_excel
+                        ef = PF.prepare_exec_filters(user.role, p0.get("filters") or {})
+                        analytics = PF.filter_response(user.role, "get_executive_analytics", api.get_executive_analytics(ef), api=api)
+                        dest = out_dir / f"eHadi_Analytics_{datetime.now().strftime('%Y%m%d_%H%M')}.xlsx"
+                        result = export_analytics_excel(analytics, dest)
+                    else:
+                        result = fn(PF.filter_export_payload(user.role, p0), *args[1:])
+                elif method == "export_table_excel" and args and isinstance(args[0], dict) and not PF.can_view_finance(user.role):
+                    t0 = args[0]
+                    if PF._looks_finance_text(t0.get("title"), t0.get("table_name")):
+                        result = {"ok": False, "error": PF.FINANCE_DENY_MSG}
+                    else:
+                        result = fn(PF.filter_export_payload(user.role, t0), *args[1:])
+                else:
+                    result = fn(*args)
             finally:
                 _ctx.files = None
                 for p in staged:  # staged uploads are one-shot
@@ -430,6 +670,15 @@ def create_app(api: Any, auth: AuthStore, secure_cookie: bool = False, audit: Ca
         Route("/rpc/{method}", rpc, methods=["POST"]),
         Route("/api/upload", upload, methods=["POST"]),
         Route("/api/download/{did}", download),
+        Route("/api/me/profile", api_me_profile, methods=["POST"]),
+        Route("/api/me/password", api_me_password, methods=["POST"]),
+        Route("/api/me/avatar", api_me_avatar, methods=["POST", "DELETE"]),
+        Route("/api/avatar/{uid}", api_get_avatar, methods=["GET"]),
+        Route("/api/admin/users", api_admin_users, methods=["GET", "POST"]),
+        Route("/api/admin/users/{uid}", api_admin_user_update, methods=["POST"]),
+        Route("/api/admin/users/{uid}/avatar", api_admin_user_avatar, methods=["POST", "DELETE"]),
+        *build_ops_routes(auth, current, log, api=api),
+        *build_phase3_routes(auth, current, log),
         Mount("/", app=StaticFiles(directory=str(WEB_DIR))),
     ]
     return Starlette(routes=routes)
