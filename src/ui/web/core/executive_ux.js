@@ -1167,14 +1167,27 @@
     const oldTop = document.querySelector('#sidebar .nav-section-label');
     if (oldTop) oldTop.style.display = 'none';
 
+    setLabel(btnEvent, '\u0641\u0631\u0627\u06cc\u0646\u062f \u062f\u0648\u0631\u0647\u200c\u0647\u0627');
+    let btnTech = document.getElementById('btnNavTechnician');
+    if (!btnTech) {
+      btnTech = document.createElement('button');
+      btnTech.type = 'button';
+      btnTech.id = 'btnNavTechnician';
+      btnTech.className = 'nav-btn';
+      btnTech.setAttribute('data-nav-page', 'technician');
+      btnTech.innerHTML = ic('sliders', 17) + '<span>\u067e\u0646\u0644 \u0641\u0646\u06cc \u0648 \u062a\u06a9\u0646\u0633\u06cc\u0646</span>';
+      btnTech.setAttribute('data-tooltip', '\u067e\u0646\u0644 \u0641\u0646\u06cc \u0648 \u062a\u06a9\u0646\u0633\u06cc\u0646');
+      btnTech.addEventListener('click', () => { if (typeof window.__ehOpenTechPanel === 'function') window.__ehOpenTechPanel(btnTech); });
+    }
     navList.innerHTML = '';
     navList.appendChild(indicator);
-    navList.appendChild(mkHeader('\u0645\u06cc\u0632 \u06a9\u0627\u0631'));
-    [btnDash, btnChat, btnExec].forEach(b => b && navList.appendChild(b));
-    navList.appendChild(mkHeader('\u0639\u0645\u0644\u06cc\u0627\u062a \u0648 \u0645\u062d\u062a\u0648\u0627'));
-    [btnMedia, btnEvent, btnLetter].forEach(b => b && navList.appendChild(b));
-    navList.appendChild(mkHeader('\u062f\u0627\u062f\u0647\u200c\u0647\u0627 \u0648 \u0627\u0633\u0646\u0627\u062f'));
-    [btnPorsline, btnDocs, btnHealth].forEach(b => b && navList.appendChild(b));
+    navList.appendChild(mkHeader('\u0645\u062f\u06cc\u0631\u06cc\u062a'));
+    [btnDash, btnExec, btnChat].forEach(b => b && navList.appendChild(b));
+    navList.appendChild(mkHeader('\u0627\u062c\u0631\u0627\u06cc\u06cc \u0648 \u0645\u062d\u062a\u0648\u0627'));
+    [btnEvent, btnMedia].forEach(b => b && navList.appendChild(b));
+    navList.appendChild(mkHeader('\u0628\u0627\u06cc\u06af\u0627\u0646\u06cc \u0648 \u0641\u0646\u06cc'));
+    [btnLetter, btnTech].forEach(b => b && navList.appendChild(b));
+    window.__ehOpenEmbeddedPage = openEmbeddedFullPage;
 
     if (window.ResizeObserver && !navList._ehObserved) {
       navList._ehObserved = true;
@@ -1193,16 +1206,10 @@
       hero.id = 'ehHeroBanner';
       hero.className = 'eh-quick-strip';
       hero.innerHTML =
-        '<div class="eh-quick-grid">' +
-        '<button type="button" class="eh-quick-card" id="qkAskAi"><div class="eh-quick-ico">' + ic('search', 18) + '</div><div><span class="eh-quick-title">\u067e\u0631\u0633\u0634 \u0627\u0632 \u062f\u0633\u062a\u06cc\u0627\u0631</span><span class="eh-quick-desc">\u062f\u0631\u06cc\u0627\u0641\u062a \u0633\u0631\u06cc\u0639 \u0622\u0645\u0627\u0631 \u0648 \u06af\u0632\u0627\u0631\u0634</span></div></button>' +
-        '<button type="button" class="eh-quick-card" id="qkPorsline"><div class="eh-quick-ico">' + ic('upload', 18) + '</div><div><span class="eh-quick-title">\u067e\u0631\u0633\u200c\u0644\u0627\u06cc\u0646</span><span class="eh-quick-desc">\u062b\u0628\u062a \u0627\u06a9\u0633\u0644 \u0648 \u0628\u0631\u06af\u0647 \u062d\u0636\u0648\u0631 \u0648 \u063a\u06cc\u0627\u0628</span></div></button>' +
-        '<button type="button" class="eh-quick-card" id="qkMedia"><div class="eh-quick-ico">' + ic('penTool', 18) + '</div><div><span class="eh-quick-title">\u062a\u0648\u0644\u06cc\u062f \u0645\u062d\u062a\u0648\u0627</span><span class="eh-quick-desc">\u0646\u06af\u0627\u0631\u0634 \u0627\u0637\u0644\u0627\u0639\u06cc\u0647 \u0648 \u06af\u0632\u0627\u0631\u0634 \u062a\u0635\u0648\u06cc\u0631\u06cc</span></div></button>' +
-        '<button type="button" class="eh-quick-card" id="qkStats"><div class="eh-quick-ico">' + ic('barChart', 18) + '</div><div><span class="eh-quick-title">\u0622\u0645\u0627\u0631 \u0648 \u0646\u0645\u0648\u062f\u0627\u0631\u0647\u0627</span><span class="eh-quick-desc">\u062a\u062d\u0644\u06cc\u0644 \u062f\u0648\u0631\u0647\u200c\u0647\u0627\u060c \u0627\u0633\u0627\u062a\u06cc\u062f \u0648 \u062e\u0631\u0648\u062c\u06cc</span></div></button>' +
+        '<div class="eh-quick-grid eh-quick-single">' +
+        '<button type="button" class="eh-quick-card eh-quick-hero-card" id="qkStats"><div class="eh-quick-ico">' + ic('barChart', 20) + '</div><div style="flex:1;"><span class="eh-quick-title">\u0622\u0645\u0627\u0631 \u0648 \u0646\u0645\u0648\u062f\u0627\u0631\u0647\u0627</span><span class="eh-quick-sub">\u062a\u062d\u0644\u06cc\u0644 \u062f\u0648\u0631\u0647\u200c\u0647\u0627\u060c \u062f\u0627\u0646\u0634\u200c\u067e\u0698\u0648\u0647\u0627\u0646\u060c \u0627\u0633\u0627\u062a\u06cc\u062f \u0648 \u0627\u0645\u0648\u0631 \u0645\u0627\u0644\u06cc \u0645\u0624\u0633\u0633\u0647</span></div><span class="eh-quick-arrow">\u2190</span></button>' +
         '</div>';
       dash.insertBefore(hero, statsGrid);
-      document.getElementById('qkAskAi').addEventListener('click', () => window.switchPageById?.('chat'));
-      document.getElementById('qkPorsline').addEventListener('click', () => window.eHadiApp?.openModal('porsline_hub'));
-      document.getElementById('qkMedia').addEventListener('click', () => window.eHadiApp?.openModal('media_studio'));
       document.getElementById('qkStats').addEventListener('click', () => openEmbeddedFullPage('exec_analytics'));
     }
 

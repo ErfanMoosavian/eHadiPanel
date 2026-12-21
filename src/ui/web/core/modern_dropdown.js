@@ -224,7 +224,7 @@
   }
 
   function scanSelects(root = document) {
-    root.querySelectorAll('select.glass-select, select.bi-select, select.eh-mem-select, .eh-mem-modal select').forEach(enhanceSelect);
+    root.querySelectorAll('select.glass-select, select.eh-acc-inp, select.bi-select, select.eh-mem-select, .eh-mem-modal select').forEach(enhanceSelect);
   }
 
   document.addEventListener('click', (e) => {
@@ -277,16 +277,32 @@
     box.id = 'ehExecRadarBox';
     box.className = 'eh-radar-grid';
     box.innerHTML = `
-      <div class="glass-card eh-radar-card">
+      <div class="glass-card eh-radar-card eh-stages-card">
         <div class="card-title" style="margin-bottom:10px;">
-          <span>رادار مدیریتی و وضعیت امروز</span>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="ghost-btn bi-mini-btn" id="btnQuickBackup">بکاپ فوری دیتابیس</button>
-            <button type="button" class="ghost-btn bi-mini-btn" id="btnQuickBoardroom">حالت ارائه جلسه</button>
-          </div>
+          <span>وضعیت دوره‌های مؤسسه</span>
+          <span class="stat-pill">۴ مرحله اجرایی</span>
         </div>
-        <div id="ehRadarItems" class="eh-radar-list">
-          <div class="eh-radar-row"><span>در حال بررسی سلامت داده‌ها و رویدادها...</span></div>
+        <div class="eh-stage-grid">
+          <button type="button" class="eh-stage-tile" id="btnStagePlanned">
+            <span class="eh-stage-lbl">در دستور</span>
+            <strong class="eh-stage-num" id="ehStagePlanned">۰</strong>
+            <small>تعریف‌شده توسط مدیریت</small>
+          </button>
+          <button type="button" class="eh-stage-tile" id="btnStageReady">
+            <span class="eh-stage-lbl">آماده برگزاری</span>
+            <strong class="eh-stage-num" id="ehStageReady">۰</strong>
+            <small>چک‌لیست آماده‌سازی ←</small>
+          </button>
+          <button type="button" class="eh-stage-tile" id="btnStageActive">
+            <span class="eh-stage-lbl">در حال جریان</span>
+            <strong class="eh-stage-num" id="ehStageActive">۰</strong>
+            <small>دوره‌های فعال امروز</small>
+          </button>
+          <button type="button" class="eh-stage-tile is-primary" id="btnStageHeld">
+            <span class="eh-stage-lbl">برگزارشده</span>
+            <strong class="eh-stage-num" id="ehStageHeld">—</strong>
+            <small>مشاهده فهرست دوره‌ها ←</small>
+          </button>
         </div>
       </div>
 
@@ -304,13 +320,13 @@
     `;
     statsGrid.insertAdjacentElement('afterend', box);
 
-    document.getElementById('btnQuickBackup').addEventListener('click', async () => {
+    document.getElementById('btnQuickBackup')?.addEventListener('click', async () => {
       const r = await window.pywebview?.api?.create_backup_now?.();
       if (r && r.ok) window.showToast?.(`بکاپ امن ذخیره شد (${(r.files || []).length} فایل).`);
       else window.showToast?.('خطا در بکاپ: ' + (r?.error || ''));
     });
 
-    document.getElementById('btnQuickBoardroom').addEventListener('click', () => {
+    document.getElementById('btnQuickBoardroom')?.addEventListener('click', () => {
       window.eHadiApp?.openModal('exec_analytics');
       setTimeout(() => document.getElementById('btnOpenBoardroom')?.click(), 300);
     });
@@ -326,7 +342,20 @@
     document.getElementById('btnAddDecision').addEventListener('click', addDec);
     document.getElementById('inpNewDecision').addEventListener('keydown', (e) => { if (e.key === 'Enter') addDec(); });
 
-    loadRadarUI();
+    document.getElementById('btnStageReady')?.addEventListener('click', () => window.eHadiApp?.openModal('event_pipeline'));
+    document.getElementById('btnStageHeld')?.addEventListener('click', () => window.__ehBiTools?.openCoursesModal?.(''));
+    document.getElementById('btnStagePlanned')?.addEventListener('click', () => window.showToast?.('\u062a\u0639\u0631\u06cc\u0641 \u062f\u0648\u0631\u0647 \u062c\u062f\u06cc\u062f \u062f\u0631 \u0641\u0627\u0632 \u06f2 \u0641\u0639\u0627\u0644 \u0645\u06cc\u200c\u0634\u0648\u062f.'));
+    document.getElementById('btnStageActive')?.addEventListener('click', () => window.showToast?.('\u062f\u0648\u0631\u0647\u200c\u0647\u0627\u06cc \u062f\u0631 \u062d\u0627\u0644 \u062c\u0631\u06cc\u0627\u0646 \u0648 \u062d\u0636\u0648\u0631\u063a\u06cc\u0627\u0628 \u062f\u0631 \u0641\u0627\u0632 \u06f2 \u0641\u0639\u0627\u0644 \u0645\u06cc\u200c\u0634\u0648\u062f.'));
+    Promise.all([
+      window.pywebview?.api?.get_executive_analytics?.({}).catch(() => null),
+      window.pywebview?.api?.get_event_pipelines?.().catch(() => null),
+    ]).then(([ex, ev]) => {
+      const toFa = (n) => Number(n || 0).toLocaleString('fa-IR');
+      const held = (window.__ehBiTools && window.__ehBiTools.getCoursesCount()) || (ex && ex.kpis && ex.kpis.total_courses) || 0;
+      const ready = ((ev && ev.events) || []).filter(x => Object.values(x.stages || {}).filter(Boolean).length < 6).length;
+      const hEl = document.getElementById('ehStageHeld'); if (hEl && held) hEl.textContent = toFa(held);
+      const rEl = document.getElementById('ehStageReady'); if (rEl) rEl.textContent = toFa(ready);
+    });
     loadDecisionsUI();
   }
 

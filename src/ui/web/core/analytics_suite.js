@@ -160,7 +160,7 @@
       return `
         <div class="pro-modal-box eh-xl-modal" role="dialog" aria-modal="true">
           <div class="pro-modal-header">
-            <div class="pro-modal-title">${ic('barChart', 17)}<span>مرکز جامع آمار، تحلیل و گزارش‌سازی گرافیکی</span></div>
+            <div class="pro-modal-title">${ic('barChart', 17)}<span>آمار و نمودارهای مؤسسه</span></div>
             <div style="display:flex; align-items:center; gap:8px;">
               <button type="button" class="ghost-btn pro-btn-ic" id="btnOpenBoardroom" style="padding:5px 11px; font-size:11.5px;">${ic('presentation', 14)}<span>حالت ارائه جلسه</span></button>
               <button type="button" class="pro-icon-btn" id="btnRefreshExec" title="بروزرسانی">${ic('refresh', 15)}</button>
@@ -169,10 +169,11 @@
           </div>
           <div class="pro-modal-body">
             <div class="pro-modal-nav" id="execNav">
-              <button type="button" class="pro-cat-btn active" data-pane="overview">${ic('trendingUp', 16)}<span>نمای کلان و منحنی‌ها</span></button>
-              <button type="button" class="pro-cat-btn" data-pane="audience">${ic('users', 16)}<span>دانش‌پژوهان یکتا و پرونده ۳۶۰°</span></button>
-              <button type="button" class="pro-cat-btn" data-pane="teachers_fin">${ic('userCheck', 16)}<span>اساتید و بهره‌وری مالی</span></button>
-              <button type="button" class="pro-cat-btn" data-pane="builder">${ic('sliders', 16)}<span>گزارش‌ساز سفارشی</span></button>
+              <button type="button" class="pro-cat-btn active" data-pane="overview">${ic('trendingUp', 16)}<span>دوره‌ها و کارگروه‌ها</span></button>
+              <button type="button" class="pro-cat-btn" data-pane="audience">${ic('users', 16)}<span>دانش‌پژوهان</span></button>
+              <button type="button" class="pro-cat-btn" data-pane="teachers">${ic('userCheck', 16)}<span>اساتید</span></button>
+              <button type="button" class="pro-cat-btn" data-pane="finance">${ic('barChart', 16)}<span>آمار مالی</span></button>
+              <button type="button" class="pro-cat-btn" data-pane="builder">${ic('sliders', 16)}<span>گزارش‌ساز</span></button>
             </div>
             <div class="pro-modal-content">
               <div class="eh-filter-bar glass-card">
@@ -310,10 +311,9 @@
                 </div>
               </div>
 
-              <div class="pro-pane" id="exec-pane-teachers_fin">
-                <div class="eh-chart-grid2">
-                  ${chartCardHtml('chTeachers', 'ماتریس اثرگذاری اساتید', 'مقایسه دانش‌پژوهان جذب‌شده (کلیک روی نام استاد برای پرونده ۳۶۰°)', 'ch_teachers', 'teachers', 'amber')}
-                  ${chartCardHtml('chPareto', 'تحلیل پارتو ۸۰/۲۰ سرفصل‌های هزینه', 'بزرگ‌ترین سرفصل‌های بودجه و هزینه‌کرد مؤسسه', 'ch_pareto', 'pareto', 'amber')}
+              <div class="pro-pane" id="exec-pane-teachers">
+                <div class="eh-chart-grid2 eh-single-col">
+                  ${chartCardHtml('chTeachers', 'عملکرد و جذب اساتید', 'مقایسه دانش‌پژوهان جذب‌شده (کلیک روی نام استاد برای پرونده)', 'ch_teachers', 'teacher', 'emerald')}
                 </div>
                 <div class="eh-crm-card glass-card">
                   <div class="eh-sec-hdr">
@@ -324,12 +324,12 @@
                           <strong>عملکرد تفکیکی اساتید</strong>
                           ${helpBtn('teachers_table')}
                         </div>
-                        <span class="eh-card-sub">کلیک روی نام هر استاد برای باز کردن پرونده ۳۶۰ درجه و ویرایش سوابق علمی</span>
+                        <span class="eh-card-sub">کلیک روی نام هر استاد برای باز کردن پرونده و ویرایش سوابق علمی</span>
                       </div>
                     </div>
-                    <input id="inpSearchTeacher" class="glass-input" type="text" placeholder="جست‌وجوی نام استاد یا کارگروه..." style="width:230px; padding:6px 11px; font-size:11.5px;"/>
+                    <input id="inpSearchTeacher" class="glass-input" type="text" placeholder="جست‌وجوی نام استاد یا کارگروه..." style="width:230px; padding:6px 11px; font-size:11.8px;"/>
                   </div>
-                  <div class="eh-crm-table-wrap" style="max-height:320px;">
+                  <div class="eh-crm-table-wrap" style="max-height:360px;">
                     <table class="glass-table eh-crm-table">
                       <thead>
                         <tr>
@@ -347,6 +347,14 @@
                   </div>
                 </div>
               </div>
+
+              <div class="pro-pane" id="exec-pane-finance">
+                <div class="eh-kpi-row" id="execFinKpiGrid"></div>
+                <div class="eh-chart-grid2 eh-single-col">
+                  ${chartCardHtml('chPareto', 'بیشترین سرفصل‌های هزینه', 'تفکیک هزینه‌کرد مؤسسه بر اساس سرفصل‌های اصلی', 'ch_pareto', 'pareto', 'amber')}
+                </div>
+              </div>
+
 
               <div class="pro-pane" id="exec-pane-builder">
                 <div class="eh-crm-card glass-card">
@@ -407,6 +415,13 @@
           bd.querySelectorAll('.pro-pane').forEach(p => p.classList.remove('active'));
           btn.classList.add('active');
           bd.querySelector('#exec-pane-' + btn.dataset.pane)?.classList.add('active');
+          const isFin = btn.dataset.pane === 'finance';
+          bd.classList.toggle('eh-fin-pane-active', isFin);
+          ['fltGroup', 'fltTeacher'].forEach(fid => {
+            const el = bd.querySelector('#' + fid);
+            const host = el && (el.closest('.eh-cselect-wrap') || el);
+            if (host) host.style.display = isFin ? 'none' : '';
+          });
           if (btn.dataset.pane === 'builder') updateReportPreview(bd);
         });
       });
@@ -444,6 +459,7 @@
       bd.querySelector('#crmFltGroup').addEventListener('change', (e) => {
         partState.group = e.target.value || '';
         partState.page = 1;
+        syncCrmFilterOptions(bd, false);
         drawParticipantsTable(bd);
       });
       bd.querySelector('#crmFltCourse').addEventListener('change', (e) => {
@@ -473,6 +489,7 @@
         ['crmFltGroup', 'crmFltCourse'].forEach(id => { const s = bd.querySelector('#' + id); if (s) { s.value = ''; s.setAttribute('data-sync-tick', String(Date.now())); } });
         const fq = bd.querySelector('#crmFltQuality'); if (fq) { fq.value = 'ALL'; fq.setAttribute('data-sync-tick', String(Date.now())); }
         const sb = bd.querySelector('#crmSortBy'); if (sb) { sb.value = 'courses_desc'; sb.setAttribute('data-sync-tick', String(Date.now())); }
+        syncCrmFilterOptions(bd, true);
         drawParticipantsTable(bd);
       });
 
@@ -736,9 +753,16 @@
       const reqPayload = forceRefresh ? { ...currentFilters, _force: true } : { ...currentFilters };
       res = await window.pywebview?.api?.get_executive_analytics?.(reqPayload);
       if (mySeq !== execReqSeq) return;
-      if (!res || !res.ok) return;
+      if (!res || !res.ok) {
+        const kpiE = bd.querySelector('#execKpiGrid');
+        if (kpiE) {
+          kpiE.innerHTML = `<div class="glass-card eh-kpi" style="grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:12px;"><span>${escH((res && res.error) || '\u062e\u0637\u0627 \u062f\u0631 \u062f\u0631\u06cc\u0627\u0641\u062a \u0622\u0645\u0627\u0631')}</span><button type="button" class="primary-btn bi-mini-btn" id="btnRetryExecLoad">\u062a\u0644\u0627\u0634 \u0645\u062c\u062f\u062f</button></div>`;
+          kpiE.querySelector('#btnRetryExecLoad')?.addEventListener('click', () => loadAndDrawAnalytics(bd, true));
+        }
+        return;
+      }
       if (isDefaultFilter) window.__ehExecCache = res;
-    } else if (isDefaultFilter) {
+    } else if (false && isDefaultFilter) {
       const bootSnap = res;
       window.pywebview?.api?.get_executive_analytics?.({ ...currentFilters })?.then(fresh => {
         if (mySeq !== execReqSeq || !fresh || !fresh.ok) return;
@@ -791,7 +815,7 @@
       ['مجموع حضور کل', Ch.fmtNum(k.total_attendance), `در ${Ch.fmtNum(k.total_courses)} دوره و رویداد`],
       ['نرخ تداوم حضور', res.has_person_level ? `${Ch.toFa(k.repeat_rate)}٪` : `${Ch.toFa(k.avg_per_course)} نفر`, `میانگین ${Ch.toFa(k.avg_per_course)} نفر/دوره`],
       ['اساتید و کارگروه‌ها', `${Ch.fmtNum(k.total_teachers)} / ${Ch.fmtNum(k.total_groups)}`, `سلامت داده: ${Ch.toFa(k.data_health_score)}٪`],
-      ['هزینه هر دانش‌پژوه', k.cost_per_attendee ? `${Ch.fmtNum(k.cost_per_attendee)} ${costUnit}` : 'ثبت نشده', `کل هزینه: ${Ch.fmtNum(k.total_cost)} ${costUnit}`],
+      ['هزینه هر دانش‌پژوه', fk.cost_per_attendee ? `${Ch.fmtNum(fk.cost_per_attendee)} ${fUnit}` : 'ثبت نشده', `کل هزینه: ${Ch.fmtNum(k.total_cost)} ${costUnit}`],
     ].map(([l, v, s]) => `<div class="eh-kpi glass-card"><div class="eh-kpi-l">${l}</div><div class="eh-kpi-v">${v}</div><div class="eh-kpi-s">${s}</div></div>`).join('');
 
     const tl = res.timeline || [];
@@ -858,13 +882,35 @@
       Ch.renderDonut(bd.querySelector('#chRetention'), retItems, 'دانش‌پژوهان یکتا');
     }
 
-    if ((res.groups || []).length >= 3) {
-      Ch.renderRadar(bd.querySelector('#chRadar'), (res.groups || []).map(g => ({ label: g.name, value: g.attendance })));
-    } else if (fCourses.length) {
-      Ch.renderHBar(bd.querySelector('#chRadar'), fCourses.slice(0, 8).map(c => ({ label: c.title, v1: c.attendance || 0 })), { c1: '#38bdf8' });
+    const radarBox = bd.querySelector('#chRadar')?.closest('.eh-chart-box');
+    const radarRow = radarBox && radarBox.parentElement;
+    const validRadarGroups = (res.groups || []).filter(g => Number(g.attendance || 0) > 0);
+    if (validRadarGroups.length >= 3) {
+      if (radarBox) radarBox.style.display = '';
+      if (radarRow) radarRow.classList.remove('eh-single-col');
+      Ch.renderRadar(bd.querySelector('#chRadar'), validRadarGroups.map(g => ({ label: g.name, value: g.attendance })));
     } else {
-      Ch.renderHBar(bd.querySelector('#chRadar'), (res.groups || []).map(g => ({ label: g.name, v1: g.attendance || 0 })), { c1: '#38bdf8' });
+      if (radarBox) radarBox.style.display = 'none';
+      if (radarRow) radarRow.classList.add('eh-single-col');
     }
+    const finKpiEl = bd.querySelector('#execFinKpiGrid');
+    if (finKpiEl) {
+      if (res.pareto_costs && res.pareto_costs.length) window.__ehFinSnapshot = { pareto_costs: res.pareto_costs, kpis: k, cost_unit: costUnit };
+      const finSnap = (res.pareto_costs && res.pareto_costs.length) ? { pareto_costs: res.pareto_costs, kpis: k, cost_unit: costUnit } : (window.__ehFinSnapshot || { pareto_costs: [], kpis: k, cost_unit: costUnit });
+      const fk = finSnap.kpis || k;
+      const fUnit = finSnap.cost_unit || costUnit;
+      const topCost = (finSnap.pareto_costs || [])[0];
+      const finCards = [
+        ['\u062c\u0645\u0639 \u06a9\u0644 \u0647\u0632\u06cc\u0646\u0647\u200c\u0647\u0627', fk.total_cost ? `${Ch.fmtNum(fk.total_cost)} ${fUnit}` : '\u062b\u0628\u062a \u0646\u0634\u062f\u0647', '\u0645\u062c\u0645\u0648\u0639 \u0647\u0632\u06cc\u0646\u0647\u200c\u0647\u0627\u06cc \u062b\u0628\u062a\u200c\u0634\u062f\u0647'],
+        ['\u0647\u0632\u06cc\u0646\u0647 \u0647\u0631 \u062f\u0627\u0646\u0634\u200c\u067e\u0698\u0648\u0647', fk.cost_per_attendee ? `${Ch.fmtNum(fk.cost_per_attendee)} ${fUnit}` : '\u062b\u0628\u062a \u0646\u0634\u062f\u0647', '\u0628\u0631 \u0627\u0633\u0627\u0633 \u0645\u062c\u0645\u0648\u0639 \u062d\u0636\u0648\u0631'],
+        ['\u0628\u06cc\u0634\u062a\u0631\u06cc\u0646 \u0633\u0631\u0641\u0635\u0644 \u0647\u0632\u06cc\u0646\u0647', topCost ? escH(topCost.category) : '\u2014', topCost ? `${Ch.fmtNum(topCost.amount)} ${fUnit}` : ''],
+      ];
+      finKpiEl.innerHTML = finCards.map(([l, v, s]) => `<div class="eh-kpi glass-card"><div class="eh-kpi-l">${l}</div><div class="eh-kpi-v">${v}</div><div class="eh-kpi-s">${s}</div></div>`).join('');
+    }
+    bd.querySelectorAll('#execKpiGrid .eh-kpi').forEach(card => {
+      const lbl = card.querySelector('.eh-kpi-l')?.textContent || '';
+      if (lbl.includes('\u0647\u0632\u06cc\u0646\u0647')) card.style.display = 'none';
+    });
     Ch.renderHeatmap(bd.querySelector('#chHeatmap'), res.heatmap || []);
 
     Ch.renderHBar(
@@ -880,17 +926,13 @@
     );
     Ch.renderHBar(
       bd.querySelector('#chPareto'),
-      (res.pareto_costs || []).map(c => ({ label: c.category, v1: c.amount })),
+      (((res.pareto_costs && res.pareto_costs.length) ? res.pareto_costs : (window.__ehFinSnapshot?.pareto_costs || []))).map(c => ({ label: c.category, v1: c.amount })),
       { c1: '#f59e0b', compact: true, unit: costUnit }
     );
 
     renderAffinityMatrix(bd);
 
-    const allParts = res.participants || [];
-    const crmGroups = Array.from(new Set(allParts.flatMap(p => p.groups || []))).sort((a, b) => a.localeCompare(b, 'fa'));
-    const crmCourses = Array.from(new Set(allParts.flatMap(p => p.courses || []))).sort((a, b) => a.localeCompare(b, 'fa'));
-    fillSel('crmFltGroup', crmGroups, 'همه کارگروه‌ها', partState.group);
-    fillSel('crmFltCourse', crmCourses, 'همه دوره‌ها', partState.course);
+    syncCrmFilterOptions(bd, true);
 
     drawTeachersTable(bd);
     drawParticipantsTable(bd);
@@ -1033,14 +1075,113 @@
     });
   }
 
+  function normWgKey(s) {
+    return String(s || '')
+      .replace(/\u064a/g, '\u06cc')
+      .replace(/\u0643/g, '\u06a9')
+      .replace(/[\s\u200c]+/g, ' ')
+      .trim();
+  }
+
+  function getScopedCourseDetails(p, groupFilter) {
+    const cds = Array.isArray(p && p.course_details) ? p.course_details : [];
+    if (!groupFilter) return cds;
+    const gKey = normWgKey(groupFilter);
+    return cds.filter(cd => normWgKey(cd && cd.group) === gKey);
+  }
+
+  function loyaltyFromCourseCount(cnt) {
+    if (cnt <= 1) return '\u062c\u062f\u06cc\u062f\u0627\u0644\u0648\u0631\u0648\u062f';
+    if (cnt === 2) return '\u0646\u06cc\u0645\u0647\u200c\u0641\u0639\u0627\u0644';
+    if (cnt <= 4) return '\u0641\u0639\u0627\u0644';
+    if (cnt <= 7) return '\u0645\u0633\u062a\u0645\u0631';
+    return '\u062b\u0627\u0628\u062a';
+  }
+
+  function syncCrmFilterOptions(bd, rebuildGroups) {
+    if (!lastAnalytics) return;
+    const allParts = lastAnalytics.participants || [];
+    const escOpt = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\x22/g, '&quot;');
+    if (rebuildGroups) {
+      const grpSel = bd.querySelector('#crmFltGroup');
+      if (grpSel) {
+        const wgCourseSets = {};
+        allParts.forEach(p => {
+          const cds = Array.isArray(p.course_details) ? p.course_details : [];
+          if (cds.length) {
+            cds.forEach(cd => {
+              const g = String(cd.group || '').trim();
+              if (!g) return;
+              if (!wgCourseSets[g]) wgCourseSets[g] = new Set();
+              if (cd.course) wgCourseSets[g].add(String(cd.course).trim());
+            });
+          } else {
+            (p.groups || []).forEach(g => { if (g && !wgCourseSets[g]) wgCourseSets[g] = new Set(); });
+          }
+        });
+        const wgNames = Object.keys(wgCourseSets).sort((a, b) => a.localeCompare(b, 'fa'));
+        if (partState.group && !wgNames.some(w => normWgKey(w) === normWgKey(partState.group))) partState.group = '';
+        grpSel.innerHTML =
+          `<option value="">\u0647\u0645\u0647 \u06a9\u0627\u0631\u06af\u0631\u0648\u0647\u200c\u0647\u0627 (${Ch.fmtNum(wgNames.length)})</option>` +
+          wgNames.map(w => {
+            const cnt = wgCourseSets[w].size;
+            const lbl = cnt > 0 ? `${w} (${Ch.fmtNum(cnt)} \u062f\u0648\u0631\u0647)` : w;
+            const selAttr = normWgKey(w) === normWgKey(partState.group) ? ' selected' : '';
+            return `<option value="${escOpt(w)}"${selAttr}>${escOpt(lbl)}</option>`;
+          }).join('');
+        grpSel.setAttribute('data-sync-tick', String(Date.now()));
+      }
+    }
+    const crsSel = bd.querySelector('#crmFltCourse');
+    if (crsSel) {
+      const courseCounts = {};
+      allParts.forEach(p => {
+        const cds = getScopedCourseDetails(p, partState.group);
+        const seen = new Set();
+        if (cds.length) {
+          cds.forEach(cd => {
+            const cn = String(cd.course || '').trim();
+            if (cn && !seen.has(cn)) { seen.add(cn); courseCounts[cn] = (courseCounts[cn] || 0) + 1; }
+          });
+        } else if (!partState.group) {
+          (p.courses || []).forEach(cn => {
+            const ct = String(cn || '').trim();
+            if (ct && !seen.has(ct)) { seen.add(ct); courseCounts[ct] = (courseCounts[ct] || 0) + 1; }
+          });
+        }
+      });
+      const courseNames = Object.keys(courseCounts).sort((a, b) => a.localeCompare(b, 'fa'));
+      if (partState.course && !courseNames.includes(partState.course)) partState.course = '';
+      const defLabel = partState.group
+        ? `\u0647\u0645\u0647 \u062f\u0648\u0631\u0647\u200c\u0647\u0627\u06cc \u0627\u06cc\u0646 \u06a9\u0627\u0631\u06af\u0631\u0648\u0647 (${Ch.fmtNum(courseNames.length)} \u062f\u0648\u0631\u0647)`
+        : `\u0647\u0645\u0647 \u062f\u0648\u0631\u0647\u200c\u0647\u0627 (${Ch.fmtNum(courseNames.length)} \u062f\u0648\u0631\u0647)`;
+      crsSel.innerHTML =
+        `<option value="">${escOpt(defLabel)}</option>` +
+        courseNames.map((cn, idx) => {
+          const numLbl = `${Ch.toFa(idx + 1)}. ${cn} (${Ch.fmtNum(courseCounts[cn])} \u0646\u0641\u0631)`;
+          const selAttr = cn === partState.course ? ' selected' : '';
+          return `<option value="${escOpt(cn)}"${selAttr}>${escOpt(numLbl)}</option>`;
+        }).join('');
+      crsSel.setAttribute('data-sync-tick', String(Date.now()));
+    }
+    window.__ehScanSelects?.(bd);
+  }
+
   function drawParticipantsTable(bd, animDir = '') {
     if (!lastAnalytics) return;
     const all = lastAnalytics.participants || [];
     const q = normSearch(partState.search);
 
     const baseFiltered = all.filter(p => {
-      if (partState.group && !(p.groups || []).includes(partState.group)) return false;
-      if (partState.course && !(p.courses || []).includes(partState.course)) return false;
+      const scopedCds = getScopedCourseDetails(p, partState.group);
+      if (partState.group) {
+        const hasCd = Array.isArray(p.course_details) && p.course_details.length > 0;
+        if (hasCd ? scopedCds.length === 0 : !(p.groups || []).some(g => normWgKey(g) === normWgKey(partState.group))) return false;
+      }
+      if (partState.course) {
+        const hasCd = Array.isArray(p.course_details) && p.course_details.length > 0;
+        if (hasCd ? !scopedCds.some(cd => String(cd.course || '').trim() === partState.course) : !(p.courses || []).includes(partState.course)) return false;
+      }
       if (partState.quality === 'BLACKLIST' && p.vetting_status !== 'blacklist') return false;
       if (partState.quality === 'GRAYLIST' && p.vetting_status !== 'graylist') return false;
       if (partState.quality === 'AUTO_GRAY' && !(p.vetting_status === 'graylist' || p.auto_graylist_reason)) return false;
@@ -1061,7 +1202,11 @@
     });
 
     const loyCounts = { ALL: baseFiltered.length, 'ثابت': 0, 'مستمر': 0, 'فعال': 0, 'نیمه‌فعال': 0, 'جدیدالورود': 0 };
-    baseFiltered.forEach(p => { if (loyCounts[p.loyalty] !== undefined) loyCounts[p.loyalty] += 1; });
+    const getEffLoyalty = (p) => {
+      if (!partState.group || !(Array.isArray(p.course_details) && p.course_details.length)) return p.loyalty;
+      return loyaltyFromCourseCount(getScopedCourseDetails(p, partState.group).length);
+    };
+    baseFiltered.forEach(p => { const ly = getEffLoyalty(p); if (loyCounts[ly] !== undefined) loyCounts[ly] += 1; });
 
     const chipsEl = bd.querySelector('#crmLoyaltyChips');
     if (chipsEl) {
@@ -1088,7 +1233,7 @@
       });
     }
 
-    const list = baseFiltered.filter(p => partState.loyalty === 'ALL' || p.loyalty === partState.loyalty);
+    const list = baseFiltered.filter(p => partState.loyalty === 'ALL' || getEffLoyalty(p) === partState.loyalty);
 
     const rateVal = (p, fallback) => (p.attendance_rate !== null && p.attendance_rate !== undefined) ? Number(p.attendance_rate) : fallback;
     list.sort((a, b) => {
@@ -1113,17 +1258,16 @@
 
     const kpiStrip = bd.querySelector('#crmKpiStrip');
     if (kpiStrip) {
-      const retCnt = list.filter(p => p.courses_count >= 2).length;
+      const getCnt = (p) => partState.group && Array.isArray(p.course_details) && p.course_details.length
+        ? getScopedCourseDetails(p, partState.group).length
+        : Number(p.courses_count || (p.courses || []).length || 0);
+      const retCnt = list.filter(p => getCnt(p) >= 2).length;
       const retPct = list.length ? Math.round((retCnt / list.length) * 100) : 0;
-      const rated = list.filter(p => p.attendance_rate !== null && p.attendance_rate !== undefined);
-      const avgAtt = rated.length ? Math.round(rated.reduce((s, p) => s + Number(p.attendance_rate), 0) / rated.length) : null;
-      const phoneCnt = list.filter(p => Boolean(p.phone)).length;
-      const phonePct = list.length ? Math.round((phoneCnt / list.length) * 100) : 0;
+      const totalEnroll = list.reduce((s, p) => s + getCnt(p), 0);
       kpiStrip.innerHTML = [
-        ['دانش‌پژوهان یکتای فیلترشده', Ch.fmtNum(list.length), `از مجموع ${Ch.fmtNum(all.length)} نفر`],
-        ['دانش‌پژوهان مستمر (۲+ دوره)', `${Ch.fmtNum(retCnt)} نفر`, `${Ch.toFa(retPct)}٪ این گروه`],
-        ['میانگین نرخ حضور واقعی', avgAtt !== null ? `${Ch.toFa(avgAtt)}٪` : '—', rated.length ? `بر اساس ${Ch.fmtNum(rated.length)} پرونده جلسه‌دار` : 'بدون ستون جلسه'],
-        ['پوشش شماره تماس', `${Ch.toFa(phonePct)}٪`, `${Ch.fmtNum(phoneCnt)} شماره آماده پیامک`],
+        ['\u062f\u0627\u0646\u0634\u200c\u067e\u0698\u0648\u0647\u0627\u0646 \u0641\u06cc\u0644\u062a\u0631\u0634\u062f\u0647', Ch.fmtNum(list.length), `\u0627\u0632 \u0645\u062c\u0645\u0648\u0639 ${Ch.fmtNum(all.length)} \u0646\u0641\u0631`],
+        ['\u062f\u0627\u0646\u0634\u200c\u067e\u0698\u0648\u0647\u0627\u0646 \u0645\u0633\u062a\u0645\u0631 (\u06f2+ \u062f\u0648\u0631\u0647)', `${Ch.fmtNum(retCnt)} \u0646\u0641\u0631`, `${Ch.toFa(retPct)}\u066a \u0627\u06cc\u0646 \u06af\u0631\u0648\u0647`],
+        ['\u0645\u062c\u0645\u0648\u0639 \u062d\u0636\u0648\u0631 \u062f\u0631 \u062f\u0648\u0631\u0647\u200c\u0647\u0627', `${Ch.fmtNum(totalEnroll)} \u0646\u0641\u0631-\u062f\u0648\u0631\u0647`, partState.group ? `\u062f\u0631 ${partState.group}` : '\u062f\u0631 \u06a9\u0644 \u062f\u0648\u0631\u0647\u200c\u0647\u0627\u06cc \u0641\u06cc\u0644\u062a\u0631\u0634\u062f\u0647'],
       ].map(([l, v, s]) => `<div class="eh-crm-kpi"><div class="eh-crm-kpi-l">${l}</div><div class="eh-crm-kpi-v">${v}</div><div class="eh-crm-kpi-s">${s}</div></div>`).join('');
     }
 
@@ -1251,7 +1395,7 @@
         { label: 'شرکت‌کنندگان یکتا', value: Ch.fmtNum(k.unique_participants) },
         { label: 'مجموع حضور کل', value: Ch.fmtNum(k.total_attendance) },
         { label: 'نرخ تداوم حضور', value: `${Ch.toFa(k.repeat_rate)}٪` },
-        { label: 'کل هزینه‌های ثبت‌شده', value: k.total_cost ? `${Ch.fmtNum(k.total_cost)} ${costUnit}` : `${Ch.fmtNum(k.total_courses)} دوره` },
+        { label: 'کل هزینه‌های ثبت‌شده', value: fk.total_cost ? `${Ch.fmtNum(fk.total_cost)} ${fUnit}` : `${Ch.fmtNum(k.total_courses)} دوره` },
       ] : [],
       charts: [],
       tables: [],
@@ -1986,7 +2130,7 @@
     dr.querySelector('#ehDrawerBody').innerHTML = `
       <div class="eh-dr-kpi-grid">
         <div class="eh-dr-kpi"><div class="eh-dr-kpi-l">دوره‌های حضور</div><div class="eh-dr-kpi-v">${Ch.fmtNum(p.courses_count)}</div></div>
-        <div class="eh-dr-kpi"><div class="eh-dr-kpi-l">نرخ حضور واقعی</div><div class="eh-dr-kpi-v">${rateTxt}</div></div>
+        <div class="eh-dr-kpi"><div class="eh-dr-kpi-l">اساتید</div><div class="eh-dr-kpi-v">${Ch.fmtNum((p.teachers || []).length)}</div></div>
         <div class="eh-dr-kpi"><div class="eh-dr-kpi-l">جلسات حاضرشده</div><div class="eh-dr-kpi-v" style="font-size:13.5px;">${sessTxt}</div></div>
         <div class="eh-dr-kpi"><div class="eh-dr-kpi-l">کارگروه‌ها</div><div class="eh-dr-kpi-v">${Ch.fmtNum((p.groups || []).length)}</div></div>
       </div>
@@ -2158,9 +2302,22 @@
     });
 
     const saveCurrentMeta = async (toastMsg = 'اطلاعات و وضعیت پرونده دانش‌پژوه ذخیره شد.') => {
+      const nidInp = dr.querySelector('#drPartNid');
+      let cleanNid = nidInp ? nidInp.value.trim() : (p.nid || '');
+      if (nidInp && window.ehIdValidator) {
+        const vRes = window.ehIdValidator.checkInput(nidInp);
+        if (!vRes.ok) {
+          nidInp.focus();
+          nidInp.classList.remove('eh-shake'); void nidInp.offsetWidth; nidInp.classList.add('eh-shake');
+          App.toast(vRes.msg || 'کد ملی / گذرنامه نامعتبر است.');
+          return;
+        }
+        cleanNid = vRes.normalized;
+        nidInp.value = cleanNid;
+      }
       const savePayload = {
         phone: dr.querySelector('#drPartPhone')?.value.trim() || p.phone || '',
-        nid: dr.querySelector('#drPartNid')?.value.trim() || p.nid || '',
+        nid: cleanNid,
         level: dr.querySelector('#drPartLevel')?.value.trim() || '',
         tags: dr.querySelector('#drPartTags')?.value.trim() || '',
         notes: dr.querySelector('#drPartNotes')?.value.trim() || '',
@@ -2544,4 +2701,18 @@
 
   window.openBoardroomMode = openBoardroom;
   App.boot();
+
+  window.__ehOpenExecPane = function (paneName) {
+    if (typeof window.__ehOpenEmbeddedPage === 'function') window.__ehOpenEmbeddedPage('exec_analytics');
+    else if (window.eHadiApp && typeof window.eHadiApp.openModal === 'function') window.eHadiApp.openModal('exec_analytics');
+    const targetPane = paneName || 'overview';
+    let tries = 0;
+    const pick = () => {
+      const btn = document.querySelector('#execNav .pro-cat-btn[data-pane="' + targetPane + '"]');
+      if (btn) { btn.click(); return; }
+      if (++tries < 25) setTimeout(pick, 60);
+    };
+    setTimeout(pick, 50);
+  };
+
 })();
