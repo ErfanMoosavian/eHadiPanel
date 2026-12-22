@@ -23,14 +23,23 @@ from typing import Any, Callable
 
 from starlette.applications import Starlette
 from starlette.requests import Request
+from starlette.middleware import Middleware
+from starlette.middleware.gzip import GZipMiddleware
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
 from src.web import permissions as P
 from src.web import payload_filter as PF
+from src.web.id_validator import validate_identity_code
 from src.web.ops_routes import build_ops_routes
 from src.web.ops_phase3_routes import build_phase3_routes
+from src.web.ops_forms_routes import build_forms_routes
+from src.web.ops_phase5_routes import build_phase5_routes
+from src.web.ops_phase6_routes import build_phase6_routes
+from src.web.ops_workflow_routes import build_workflow_routes
+from src.web.rbac_store import RbacStore
+from src.web.rbac_routes import build_rbac_routes
 from src.web.auth import AuthStore, User
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "ui" / "web"
@@ -163,7 +172,26 @@ def create_app(api: Any, auth: AuthStore, secure_cookie: bool = False, audit: Ca
     (work / "out").mkdir(parents=True, exist_ok=True)
     max_upload = (max_upload_mb or int(os.environ.get("EHADI_MAX_UPLOAD_MB", "1024"))) * 1024 * 1024
     downloads: dict[str, dict] = {}
+    rbac = RbacStore(auth.db_path)
+    P.bind_rbac_store(rbac)
     dl_lock = threading.Lock()
+    rpc_cache_lock = threading.Lock()
+    rpc_cache: dict[str, tuple[float, Any]] = {}
+    rpc_inflight: dict[str, threading.Event] = {}
+    CACHED_READ_RPCS = frozenset({
+        'get_executive_analytics', 'get_bi_dashboard', 'get_dashboard_stats',
+        'get_event_pipelines', 'get_data_health', 'get_letters', 'get_decisions',
+    })
+    RPC_CACHE_TTL = 1800.0
+    NON_MUTATING_RPCS = frozenset({
+        'log_frontend_error', 'run_health_check', 'check_ai_status', 'ping',
+        'export_filtered_participants_excel', 'export_bi_excel', 'export_executive_report',
+        'get_teacher_profile', 'get_participant_profile',
+    })
+    def _role_bucket(role_name: str) -> str:
+        if PF.is_scoped_role(role_name):
+            return 'scoped:' + role_name
+        return 'full_fin' if PF.can_view_finance(role_name) else 'full_nofin'
 
     def sweep() -> None:
         now = time.time()
@@ -559,7 +587,7 @@ def create_app(api: Any, auth: AuthStore, secure_cookie: bool = False, audit: Ca
         perm = P.METHOD_PERMS.get(method)
         if perm is None:
             return _json({"ok": False, "error": "متد ناشناخته."}, 404)
-        if perm != "auth" and not P.role_has(user.role, perm):
+        if perm != "auth" and not rbac.user_has(user, perm):
             log(f"rpc:{method}", "forbidden", user)
             return _json({"ok": False, "error": "شما به این بخش دسترسی ندارید."}, 403)
         if "application/json" not in request.headers.get("content-type", ""):
@@ -587,12 +615,60 @@ def create_app(api: Any, auth: AuthStore, secure_cookie: bool = False, audit: Ca
                 if len(found) != 1 or found[0].suffix.lower() not in allowed:
                     return _json({"ok": False, "error": "فایل بارگذاری‌شده نامعتبر یا نوع آن مجاز نیست."}, 400)
                 staged.append(found[0])
+        if method == "save_participant_meta" and len(args) >= 2 and isinstance(args[1], dict):
+            raw_nid = args[1].get("nid")
+            if raw_nid is not None and str(raw_nid).strip():
+                v_nid = validate_identity_code(raw_nid)
+                if not v_nid["ok"]:
+                    return _json({"ok": False, "error": v_nid["message"]}, 400)
+                args[1]["nid"] = v_nid["normalized"]
+        use_cache = (method in CACHED_READ_RPCS) and not staged
+        force_fresh = bool(args and isinstance(args[0], dict) and args[0].get("_force"))
+        cache_key = ""
+        if use_cache:
+            try:
+                norm_args = [{k: v for k, v in a.items() if k != "_force" and v not in ("", None)} if isinstance(a, dict) else a for a in args]
+                while norm_args and norm_args[-1] in ({}, False, None):
+                    norm_args.pop()
+                cache_key = f"{rbac.cache_bucket(user)}|{method}|{json.dumps(norm_args, sort_keys=True, ensure_ascii=False)}"
+            except Exception:
+                use_cache = False
+        if use_cache and not force_fresh:
+            wait_ev = None
+            with rpc_cache_lock:
+                hit = rpc_cache.get(cache_key)
+                if hit and (time.time() - hit[0]) < RPC_CACHE_TTL:
+                    return Response(content=hit[1], media_type="application/json", headers={"Cache-Control": "no-store"})
+                wait_ev = rpc_inflight.get(cache_key)
+                if wait_ev is None:
+                    rpc_inflight[cache_key] = threading.Event()
+            if wait_ev is not None:
+                await asyncio.to_thread(wait_ev.wait, 25.0)
+                with rpc_cache_lock:
+                    hit2 = rpc_cache.get(cache_key)
+                    if hit2:
+                        return Response(content=hit2[1], media_type="application/json", headers={"Cache-Control": "no-store"})
         try:
             result = await asyncio.to_thread(_call, user, token, method, args, staged)
         except Exception as exc:  # keep internals out of the browser
+            if use_cache and cache_key:
+                with rpc_cache_lock:
+                    ev = rpc_inflight.pop(cache_key, None)
+                    if ev:
+                        ev.set()
             log(f"rpc:{method}", "error", user, error=str(exc)[:200])
             return _json({"ok": False, "error": "خطای داخلی در اجرای عملیات."}, 500)
+        if use_cache and cache_key:
+            with rpc_cache_lock:
+                if isinstance(result, dict) and result.get("ok") is not False:
+                    rpc_cache[cache_key] = (time.time(), json.dumps(_clean(result), ensure_ascii=False).encode("utf-8"))
+                ev = rpc_inflight.pop(cache_key, None)
+                if ev:
+                    ev.set()
         if not method.startswith("get_"):
+            if method not in NON_MUTATING_RPCS:
+                with rpc_cache_lock:
+                    rpc_cache.clear()
             log(f"rpc:{method}", "ok", user)
         return _json(result)
 
@@ -642,16 +718,21 @@ def create_app(api: Any, auth: AuthStore, secure_cookie: bool = False, audit: Ca
         if not auth.user_for_token(token):
             return _json({"ok": False}, 401)
         q = hub.subscribe(token)
-        loop = asyncio.get_running_loop()
 
         async def gen():
+            idle = 0.0
             try:
                 while not await request.is_disconnected():
                     try:
-                        pkt = await loop.run_in_executor(None, lambda: q.get(True, 15))
+                        pkt = q.get_nowait()
+                        idle = 0.0
                         yield f"data: {json.dumps(_clean(pkt), ensure_ascii=False)}\n\n"
                     except queue.Empty:
-                        yield ": keepalive\n\n"
+                        await asyncio.sleep(0.25)
+                        idle += 0.25
+                        if idle >= 15.0:
+                            idle = 0.0
+                            yield ": keepalive\n\n"
             finally:
                 pass
 
@@ -679,6 +760,49 @@ def create_app(api: Any, auth: AuthStore, secure_cookie: bool = False, audit: Ca
         Route("/api/admin/users/{uid}/avatar", api_admin_user_avatar, methods=["POST", "DELETE"]),
         *build_ops_routes(auth, current, log, api=api),
         *build_phase3_routes(auth, current, log),
+        *build_forms_routes(auth, current, log),
+        *build_phase5_routes(auth, current, log),
+        *build_phase6_routes(auth, current, log),
+        *build_workflow_routes(auth, current, log),
+        *build_rbac_routes(auth, rbac, current, log, clear_cache_fn=lambda: rpc_cache.clear()),
         Mount("/", app=StaticFiles(directory=str(WEB_DIR))),
     ]
-    return Starlette(routes=routes)
+
+    def _prewarm_heavy_caches() -> None:
+        try:
+            class _WarmUser:
+                username = 'prewarm'
+                display_name = 'prewarm'
+                role = 'admin'
+            wu = _WarmUser()
+            for m_name, m_args in (
+                ('get_bi_dashboard', []),
+                ('get_executive_analytics', []),
+                ('get_event_pipelines', []),
+                ('get_decisions', []),
+                ('get_letters', []),
+            ):
+                ck = f"full_fin|{m_name}|{json.dumps(m_args, sort_keys=True, ensure_ascii=False)}"
+                with rpc_cache_lock:
+                    if ck in rpc_cache or ck in rpc_inflight:
+                        continue
+                    rpc_inflight[ck] = threading.Event()
+                try:
+                    res = _call(wu, '', m_name, [{}] if (m_name == 'get_executive_analytics' and not m_args) else m_args, [])
+                    if isinstance(res, dict) and res.get('ok') is not False:
+                        blob = json.dumps(_clean(res), ensure_ascii=False).encode('utf-8')
+                        with rpc_cache_lock:
+                            rpc_cache[ck] = (time.time(), blob)
+                except Exception:
+                    pass
+                finally:
+                    with rpc_cache_lock:
+                        ev = rpc_inflight.pop(ck, None)
+                        if ev:
+                            ev.set()
+        except Exception:
+            pass
+
+    threading.Thread(target=_prewarm_heavy_caches, name='ehadi-prewarm', daemon=True).start()
+
+    return Starlette(routes=routes, middleware=[Middleware(GZipMiddleware, minimum_size=1024)])

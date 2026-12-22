@@ -38,9 +38,22 @@ ROLES: dict[str, dict] = {
 }
 
 
+_RBAC_STORE = None
+
+def bind_rbac_store(store) -> None:
+    global _RBAC_STORE
+    _RBAC_STORE = store
+
 def role_has(role: str, perm: str) -> bool:
+    if _RBAC_STORE is not None:
+        return _RBAC_STORE.role_has(role, perm)
     perms = ROLES.get(role, {}).get("perms", set())
     return ALL in perms or perm in perms
+
+def user_has(user, perm: str) -> bool:
+    if _RBAC_STORE is not None:
+        return _RBAC_STORE.user_has(user, perm)
+    return role_has(getattr(user, "role", ""), perm)
 
 
 # Every call from the browser needs a logged-in user. "auth" = any logged-in user.
